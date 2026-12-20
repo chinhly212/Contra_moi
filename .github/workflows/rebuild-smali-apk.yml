@@ -142,7 +142,7 @@ jobs:
             --out "$RUNNER_TEMP/ConTra-release.apk" \
             "$RUNNER_TEMP/contra-aligned.apk"
           "$BT/apksigner" verify --verbose --print-certs "$RUNNER_TEMP/ConTra-release.apk" | tee "$RUNNER_TEMP/signature-report.txt"
-          grep -F "1ZF8Y2de7Qq9keSxox2XKvoe9w47gR5DeXNpncRl7w0=" "$RUNNER_TEMP/signature-report.txt"
+          grep -Fi "d5917c63675eed0abd91e4b1a31d972afa1ef70e3b811e437973699dc465ef0d" "$RUNNER_TEMP/signature-report.txt"
 
       - name: Upload release APK and reports
         uses: actions/upload-artifact@v4
