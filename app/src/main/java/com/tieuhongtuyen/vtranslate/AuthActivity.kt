@@ -137,7 +137,7 @@ class AuthActivity : Activity() {
     }
 
     private fun post(endpoint: String, body: JSONObject): JSONObject {
-        val c = (URL("$IDENTITY_BASE$endpoint?key=\${enc(apiKey)}").openConnection() as HttpURLConnection).apply {
+        val c = (URL("$IDENTITY_BASE$endpoint?key=${enc(apiKey)}").openConnection() as HttpURLConnection).apply {
             requestMethod = "POST"; connectTimeout = 15000; readTimeout = 15000
             doOutput = true; setRequestProperty("Content-Type", "application/json")
         }
@@ -152,11 +152,11 @@ class AuthActivity : Activity() {
     }
 
     private fun refresh(refreshToken: String): JSONObject {
-        val c = (URL("$TOKEN_BASE?key=\${enc(apiKey)}").openConnection() as HttpURLConnection).apply {
+        val c = (URL("$TOKEN_BASE?key=${enc(apiKey)}").openConnection() as HttpURLConnection).apply {
             requestMethod = "POST"; connectTimeout = 15000; readTimeout = 15000
             doOutput = true; setRequestProperty("Content-Type", "application/x-www-form-urlencoded")
         }
-        val body = "grant_type=refresh_token&refresh_token=\${enc(refreshToken)}"
+        val body = "grant_type=refresh_token&refresh_token=${enc(refreshToken)}"
         val response = try {
             c.outputStream.use { it.write(body.toByteArray(StandardCharsets.UTF_8)) }
             readRaw(c)
@@ -180,7 +180,7 @@ class AuthActivity : Activity() {
     private fun claimDevice(uid: String, token: String) {
         val deviceId = Settings.Secure.getString(contentResolver, Settings.Secure.ANDROID_ID)
         if (deviceId.isNullOrBlank() || deviceId.length < 8) throw IOException("Không đọc được mã thiết bị.")
-        val path = "$databaseUrl/deviceLocks/\${enc(uid)}.json?auth=\${enc(token)}"
+        val path = "$databaseUrl/deviceLocks/${enc(uid)}.json?auth=${enc(token)}"
         val current = database(path, "GET", null, null)
         if (current != null) {
             if (current.optString("deviceId") != deviceId)
@@ -192,7 +192,7 @@ class AuthActivity : Activity() {
         catch (writeError: Exception) {
             val latest = database(path, "GET", null, null)
             if (latest == null || latest.optString("deviceId") != deviceId)
-                throw IOException("Không thể khóa thiết bị: \${writeError.message}")
+                throw IOException("Không thể khóa thiết bị: ${writeError.message}")
         }
     }
 
@@ -208,8 +208,8 @@ class AuthActivity : Activity() {
             readRaw(c)
         } finally { c.disconnect() }
         if (response.first !in 200..299) {
-            val detail = try { JSONObject(response.second).optString("error", "HTTP \${response.first}") }
-                catch (_: Exception) { "HTTP \${response.first}: \${response.second}" }
+            val detail = try { JSONObject(response.second).optString("error", "HTTP ${response.first}") }
+                catch (_: Exception) { "HTTP ${response.first}: ${response.second}" }
             throw IOException("Firebase khóa thiết bị ($method): $detail")
         }
         val raw = response.second.trim()
