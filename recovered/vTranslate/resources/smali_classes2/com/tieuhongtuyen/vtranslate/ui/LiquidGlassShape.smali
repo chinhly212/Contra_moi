@@ -22,10 +22,10 @@
 
     const/4 v0, 0x0
 
-    invoke-static {p1, p2}, Lf1/f;->e(J)F
+    invoke-static/range {p1 .. p2}, Lf1/f;->e(J)F
     move-result v1
 
-    invoke-static {p1, p2}, Lf1/f;->c(J)F
+    invoke-static/range {p1 .. p2}, Lf1/f;->c(J)F
     move-result v2
 
     const/high16 v3, 0x41c00000    # 24.0f
@@ -45,7 +45,7 @@
     move-wide v11, v4
     move-wide v13, v4
     move-wide v15, v4
-    move-wide v17, v4
+    move-wide/from16 v17, v4
 
     invoke-direct/range {v6 .. v18}, Lf1/e;-><init>(FFFFJJJJ)V
 
