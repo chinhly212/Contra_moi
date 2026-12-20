@@ -1,0 +1,58 @@
+name: Collect ConTra tab UI classes
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Download original release APK
+        uses: actions/download-artifact@v4
+        with:
+          name: ConTra-release-apk
+          path: input
+          repository: chinhly212/Contra_moi
+          run-id: 50607312361
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Download JADX
+        run: |
+          curl -fL --retry 5 https://github.com/skylot/jadx/releases/download/v1.5.5/jadx-1.5.5.zip -o "$RUNNER_TEMP/jadx.zip"
+          unzip -q "$RUNNER_TEMP/jadx.zip" -d "$RUNNER_TEMP/jadx"
+          chmod +x "$RUNNER_TEMP/jadx/bin/jadx"
+
+      - name: Decompile and collect tab label classes
+        shell: bash
+        run: |
+          set -uo pipefail
+          APK="$(find input -maxdepth 1 -name '*.apk' -print -quit)"
+          mkdir -p recovered-ui ui-source
+          "$RUNNER_TEMP/jadx/bin/jadx" --show-bad-code --threads-count 2 -d recovered-ui "$APK" > "$RUNNER_TEMP/jadx.log" 2>&1 || true
+          cp "$RUNNER_TEMP/jadx.log" ui-source/jadx.log
+          find recovered-ui/sources -type f -name '*.java' | grep -E '/(za/i|ya/i|cb/c|n6/g0)\.java$' > ui-source/tab-label-source-files.txt
+          while IFS= read -r file; do
+            mkdir -p "ui-source/$(dirname "$file")"
+            cp "$file" "ui-source/$file"
+          done < ui-source/tab-label-source-files.txt
+          cp recovered-ui/sources/com/tieuhongtuyen/vtranslate/MainActivity.java ui-source/MainActivity.java
+          echo "Decompiled Java files: $(find recovered-ui/sources -type f -name '*.java' | wc -l)" > ui-source/summary.txt
+          test "$(find ui-source -name '*.java' | wc -l)" -ge 5
+
+      - name: Upload tab UI source
+        uses: actions/upload-artifact@v4
+        with:
+          name: ConTra-tab-ui-classes
+          path: ui-source
+          retention-days: 7
