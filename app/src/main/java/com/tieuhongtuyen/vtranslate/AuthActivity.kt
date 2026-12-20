@@ -131,7 +131,7 @@ class AuthActivity : Activity() {
                 runOnUiThread { openApp() }
             } catch (e: Exception) {
                 prefs.edit().remove("idToken").remove("refreshToken").remove("uid").apply()
-                showLogin(e.message ?: "Vui lòng đăng nhập lại.")
+                runOnUiThread { showLogin(e.message ?: "Vui lòng đăng nhập lại.") }
             }
         }.start()
     }
