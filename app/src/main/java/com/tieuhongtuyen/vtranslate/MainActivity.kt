@@ -237,8 +237,8 @@ private fun SettingRow(icon: ImageVector, title: String, subtitle: String) {
 }
 
 @Composable
-private fun QuickAction(title: String, icon: ImageVector, modifier: Modifier = Modifier) {
-    GlassCard(modifier) {
+private fun QuickAction(title: String, icon: ImageVector, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    GlassCard(modifier.clickable(onClick = onClick)) {
         Icon(icon, null, tint = Accent, modifier = Modifier.size(25.dp))
         Spacer(Modifier.height(12.dp))
         Text(title, color = Ink, fontWeight = FontWeight.SemiBold)
