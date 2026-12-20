@@ -20,11 +20,11 @@ jobs:
           fetch-depth: 0
       - name: Clone original Contra source
         run: git clone --depth 1 --branch main https://github.com/chinhly212/Contra.git ../Contra-source
-      - name: Copy every tracked source file
+      - name: Copy source while preserving destination workflows
         run: |
           rsync -a --delete \
             --exclude='.git' \
-            --exclude='.github/workflows/copy-contra-source.yml' \
+            --exclude='.github/workflows/***' \
             ../Contra-source/ ./
       - name: Commit imported source
         run: |
