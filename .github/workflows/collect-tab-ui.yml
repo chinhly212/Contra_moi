@@ -58,6 +58,10 @@ jobs:
               re.compile(r"\bya\.d\b"),
               re.compile(r"\bf22480a\b"),
               re.compile(r"\bLya/i;"),
+              re.compile(r"\bo6\.gb\b"),
+              re.compile(r"\bL o6/gb;".replace(" ", "")),
+              re.compile(r"\bha\.c\b"),
+              re.compile(r"\bLha/c;"),
           ]
           selected = set()
           report = []
@@ -78,7 +82,7 @@ jobs:
           ya_dir = root / "ya"
           if ya_dir.exists():
               selected.update(ya_dir.rglob("*.java"))
-          # Keep source collection bounded but preserve every direct reference.
+          # Include every class that calls the bottom navigation renderer or owns the Activity content root.\n          # Keep source collection bounded but preserve every direct reference.
           (out / "nav-renderer-references.txt").write_text("\n".join(report))
           (out / "selected-source-files.txt").write_text(
               "\n".join(str(p.relative_to(root)) for p in sorted(selected))
