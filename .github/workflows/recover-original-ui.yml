@@ -1,0 +1,75 @@
+name: Recover original ConTra UI source
+
+on:
+  push:
+    branches:
+      - ui-recovery-inspect
+    paths:
+      - '.github/workflows/recover-original-ui.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  decompile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Download the existing main-branch APK artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: ConTra-release-apk
+          path: input
+          repository: chinhly212/Contra_moi
+          run-id: 50607312361
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Download JADX
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fL --retry 5 --retry-delay 3 \
+            https://github.com/skylot/jadx/releases/download/v1.5.5/jadx-1.5.5.zip \
+            -o "$RUNNER_TEMP/jadx.zip"
+          mkdir -p "$RUNNER_TEMP/jadx"
+          unzip -q "$RUNNER_TEMP/jadx.zip" -d "$RUNNER_TEMP/jadx"
+          chmod +x "$RUNNER_TEMP/jadx/bin/jadx"
+
+      - name: Decompile the original APK without modifying it
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="$(find input -maxdepth 1 -name '*.apk' -print -quit)"
+          test -n "$APK"
+          mkdir -p recovered-ui
+          "$RUNNER_TEMP/jadx/bin/jadx" --show-bad-code --threads-count 2 -d recovered-ui "$APK"
+          test -d recovered-ui/sources
+
+      - name: Collect original UI classes and related call sites
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p ui-source
+          find recovered-ui/sources -type f \
+            \( -name 'C3564c.java' -o -name 'C3562b.java' -o -name 'AbstractC3566d.java' -o -name 'C3605w0.java' -o -name 'MainActivity.java' \) \
+            -print -exec cp --parents '{}' ui-source/ \;
+          find recovered-ui/sources -type f -name '*.java' -print0 | \
+            xargs -0 grep -l -E 'HOME|EDITOR|COFMIG' 2>/dev/null | head -100 > ui-source/tab-label-source-files.txt || true
+          find recovered-ui -maxdepth 2 -type f \( -name '*mapping*' -o -name '*.txt' \) -print
+          test -s ui-source/tab-label-source-files.txt -o -n "$(find ui-source -name '*.java' -print -quit)"
+
+      - name: Upload recovered UI source
+        uses: actions/upload-artifact@v4
+        with:
+          name: ConTra-original-UI-source
+          path: ui-source
+          if-no-files-found: error
+          retention-days: 7
