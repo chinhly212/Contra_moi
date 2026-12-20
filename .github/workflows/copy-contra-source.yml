@@ -1,6 +1,7 @@
 name: Copy full source from Contra
 
 on:
+  workflow_dispatch:
   push:
     branches: [main]
     paths:
