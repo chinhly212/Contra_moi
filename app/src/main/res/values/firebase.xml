@@ -1,0 +1,4 @@
+<resources>
+    <string name="firebase_web_api_key">AIzaSyAUqzKVR_TVDC2f_ATSpuH8b2iKrU0bK-k</string>
+    <string name="firebase_database_url">https://contra-a8809-default-rtdb.asia-southeast1.firebasedatabase.app</string>
+</resources>
