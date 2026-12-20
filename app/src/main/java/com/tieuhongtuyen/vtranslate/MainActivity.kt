@@ -65,7 +65,7 @@ private fun ConTraApp() {
                 Header()
                 Box(Modifier.weight(1f)) {
                     when (selected) {
-                        AppTab.HOME -> HomeScreen()
+                        AppTab.HOME -> HomeScreen(onEditor = { selected = AppTab.EDITOR }, onSettings = { selected = AppTab.COFMIG })
                         AppTab.EDITOR -> EditorScreen()
                         AppTab.COFMIG -> CofmigScreen()
                     }
@@ -97,7 +97,7 @@ private fun Header() {
 }
 
 @Composable
-private fun HomeScreen() {
+private fun HomeScreen(onEditor: () -> Unit, onSettings: () -> Unit) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 20.dp),
@@ -119,8 +119,8 @@ private fun HomeScreen() {
         item {
             Text("CÔNG CỤ", color = Muted, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                QuickAction("Biên tập", Icons.Rounded.Edit, Modifier.weight(1f))
-                QuickAction("Tùy chỉnh", Icons.Rounded.Tune, Modifier.weight(1f))
+                QuickAction("Biên tập", Icons.Rounded.Edit, Modifier.weight(1f), onEditor)
+                QuickAction("Tùy chỉnh", Icons.Rounded.Tune, Modifier.weight(1f), onSettings)
             }
         }
         item {
