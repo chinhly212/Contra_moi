@@ -38,7 +38,7 @@ jobs:
           unzip -q "$RUNNER_TEMP/jadx.zip" -d "$RUNNER_TEMP/jadx"
           chmod +x "$RUNNER_TEMP/jadx/bin/jadx"
 
-      - name: Decompile and collect tab label classes
+      - name: Decompile and trace tab rendering call sites
         shell: bash
         run: |
           set -uo pipefail
@@ -46,18 +46,64 @@ jobs:
           mkdir -p recovered-ui ui-source
           "$RUNNER_TEMP/jadx/bin/jadx" --show-bad-code --threads-count 2 -d recovered-ui "$APK" > "$RUNNER_TEMP/jadx.log" 2>&1 || true
           cp "$RUNNER_TEMP/jadx.log" ui-source/jadx.log
-          find recovered-ui/sources -type f -name '*.java' | grep -E '/(za/i|ya/i|cb/c|n6/g0)\.java$' > ui-source/tab-label-source-files.txt
-          while IFS= read -r file; do
-            mkdir -p "ui-source/$(dirname "$file")"
-            cp "$file" "ui-source/$file"
-          done < ui-source/tab-label-source-files.txt
-          cp recovered-ui/sources/com/tieuhongtuyen/vtranslate/MainActivity.java ui-source/MainActivity.java
-          echo "Decompiled Java files: $(find recovered-ui/sources -type f -name '*.java' | wc -l)" > ui-source/summary.txt
-          test "$(find ui-source -name '*.java' | wc -l)" -ge 5
+          python3 - <<'PY'
+          from pathlib import Path
+          import re, shutil
+          root = Path("recovered-ui/sources")
+          out = Path("ui-source")
+          java = list(root.rglob("*.java"))
+          # The nav model itself and all direct callers/renderers referencing it.
+          patterns = [
+              re.compile(r"\bya\.i\b"),
+              re.compile(r"\bya\.d\b"),
+              re.compile(r"\bf22480a\b"),
+              re.compile(r"\bLya/i;"),
+          ]
+          selected = set()
+          report = []
+          for p in java:
+              try:
+                  s = p.read_text(errors="replace")
+              except Exception:
+                  continue
+              hits = []
+              for n, line in enumerate(s.splitlines(), 1):
+                  if any(rx.search(line) for rx in patterns):
+                      hits.append((n, line.strip()[:500]))
+              if hits:
+                  selected.add(p)
+                  report.append(f"\n===== {p.relative_to(root)} =====")
+                  report.extend(f"{n}: {line}" for n, line in hits[:100])
+          # Include all ya package classes, needed to resolve nav item models/icons.
+          ya_dir = root / "ya"
+          if ya_dir.exists():
+              selected.update(ya_dir.rglob("*.java"))
+          # Keep source collection bounded but preserve every direct reference.
+          (out / "nav-renderer-references.txt").write_text("\n".join(report))
+          (out / "selected-source-files.txt").write_text(
+              "\n".join(str(p.relative_to(root)) for p in sorted(selected))
+          )
+          for p in selected:
+              dest = out / "sources" / p.relative_to(root)
+              dest.parent.mkdir(parents=True, exist_ok=True)
+              shutil.copy2(p, dest)
+          main = root / "com/tieuhongtuyen/vtranslate/MainActivity.java"
+          if main.exists():
+              shutil.copy2(main, out / "MainActivity.java")
+          (out / "summary.txt").write_text(
+              f"Decompiled Java files: {len(java)}\n"
+              f"Selected Java files: {len(selected)}\n"
+              f"Direct nav reference files: {len(report)}"
+          )
+          print((out / "summary.txt").read_text())
+          print(f"Collected {len(selected)} source files")
+          PY
+          test -s ui-source/nav-renderer-references.txt
+          test -s ui-source/sources/ya/i.java
 
       - name: Upload tab UI source
         uses: actions/upload-artifact@v4
         with:
-          name: ConTra-tab-ui-classes
+          name: ConTra-tab-renderer-trace
           path: ui-source
           retention-days: 7
