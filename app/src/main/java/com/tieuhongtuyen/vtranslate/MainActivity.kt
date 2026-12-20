@@ -139,8 +139,11 @@ private fun HomeScreen() {
 
 @Composable
 private fun EditorScreen() {
-    var draft by remember { mutableStateOf("") }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val prefs = remember { context.getSharedPreferences("contra_editor", android.content.Context.MODE_PRIVATE) }
+    var draft by remember { mutableStateOf(prefs.getString("draft_text", "") ?: "") }
     val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
+
     Column(
         Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
@@ -155,11 +158,15 @@ private fun EditorScreen() {
                     Text("Bản nháp", color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
                     Text("${draft.length} ký tự · ${draft.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }.size} từ", color = Muted, fontSize = 12.sp)
                 }
+                Icon(Icons.Rounded.CloudDone, contentDescription = "Đã lưu trên thiết bị", tint = Color(0xFF31966A))
             }
             Spacer(Modifier.height(14.dp))
             OutlinedTextField(
                 value = draft,
-                onValueChange = { draft = it },
+                onValueChange = {
+                    draft = it
+                    prefs.edit().putString("draft_text", it).apply()
+                },
                 modifier = Modifier.fillMaxWidth().heightIn(min = 190.dp),
                 placeholder = { Text("Nhập hoặc dán nội dung cần biên tập…") },
                 shape = RoundedCornerShape(16.dp),
@@ -181,7 +188,10 @@ private fun EditorScreen() {
                     Text("Sao chép")
                 }
                 OutlinedButton(
-                    onClick = { draft = "" },
+                    onClick = {
+                        draft = ""
+                        prefs.edit().remove("draft_text").apply()
+                    },
                     enabled = draft.isNotEmpty(),
                     modifier = Modifier.weight(1f),
                     shape = RoundedCornerShape(14.dp)
@@ -192,7 +202,7 @@ private fun EditorScreen() {
                 }
             }
         }
-        Text("Bản nháp hiện chỉ lưu trong phiên mở ứng dụng; chưa đồng bộ lên tài khoản.", color = Muted, fontSize = 11.sp)
+        Text("Tự động lưu trên thiết bị. Mở lại ConTra vẫn còn bản nháp.", color = Muted, fontSize = 11.sp)
     }
 }
 
