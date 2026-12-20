@@ -79,6 +79,11 @@ jobs:
                   report.append(f"\n===== {p.relative_to(root)} =====")
                   report.extend(f"{n}: {line}" for n, line in hits[:100])
           # Include all ya package classes, needed to resolve nav item models/icons.
+          # Explicitly include Activity content callback and bottom-nav renderer classes.
+          for rel in ("ha/c.java", "ce/c.java"):
+              candidate = root / rel
+              if candidate.exists():
+                  selected.add(candidate)
           ya_dir = root / "ya"
           if ya_dir.exists():
               selected.update(ya_dir.rglob("*.java"))
