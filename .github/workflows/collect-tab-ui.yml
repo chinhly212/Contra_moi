@@ -55,6 +55,8 @@ jobs:
           # The nav model itself and all direct callers/renderers referencing it.
           patterns = [
               re.compile(r"\bya\.i\b"),
+              re.compile(r"new\s+ce\.c\s*\("),
+              re.compile(r"Lce/c;"),
               re.compile(r"\bya\.d\b"),
               re.compile(r"\bf22480a\b"),
               re.compile(r"\bLya/i;"),
