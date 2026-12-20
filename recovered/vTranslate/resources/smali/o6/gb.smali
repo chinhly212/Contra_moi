@@ -412,7 +412,9 @@
     move-object v9, v4
 
     .line 195
-    sget-wide v3, Lib/a;->b:J
+    const-wide v3, 0xe6ffffffL
+    invoke-static {v3, v4}, Lg1/f0;->c(J)J
+    move-result-wide v3
 
     .line 196
     .line 197
