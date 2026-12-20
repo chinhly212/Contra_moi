@@ -90,7 +90,7 @@ public final class ConTraLoginActivity extends Activity {
   ByteArrayOutputStream out=new ByteArrayOutputStream();
   if(in!=null){byte[] b=new byte[2048];int n;while((n=in.read(b))!=-1)out.write(b,0,n);in.close();}
   c.disconnect();
-  if(code<200||code>=300){String detail=out.toString("UTF-8").trim();if(detail.length()>500)detail=detail.substring(0,500);throw new IOException("Firebase khóa thiết bị lỗi HTTP "+code+(detail.isEmpty()?".":": "+detail));}
+  if(code<200||code>=300){String detail=out.toString("UTF-8").trim();if(detail.length()>500)detail=detail.substring(0,500);throw new IOException("Firebase khóa thiết bị ("+method+") lỗi HTTP "+code+(detail.isEmpty()?".":": "+detail));}
   String value=out.toString("UTF-8").trim();
   JSONObject result=value.isEmpty()||"null".equals(value)?null:new JSONObject(value);
   if(result!=null&&responseEtag!=null)result.put("_etag",responseEtag);
