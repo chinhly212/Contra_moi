@@ -412,7 +412,7 @@
     move-object v9, v4
 
     .line 195
-    const-wide v3, 0xe6ffffffL
+    const-wide v3, 0xbfffffffL
     invoke-static {v3, v4}, Lg1/f0;->c(J)J
     move-result-wide v3
 
