@@ -398,6 +398,13 @@
     .line 192
     move-result-object v5
 
+    const/high16 v6, 0x41800000    # 16.0f
+    const/4 v7, 0x0
+    const/high16 v8, 0x41800000    # 16.0f
+    const/high16 v9, 0x41400000    # 12.0f
+    invoke-static {v5, v6, v7, v8, v9}, Landroidx/compose/foundation/layout/c;->l(La1/p;FFFF)La1/p;
+    move-result-object v5
+
     .line 193
     move v6, v3
 
