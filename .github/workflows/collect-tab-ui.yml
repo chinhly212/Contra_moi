@@ -64,6 +64,10 @@ jobs:
               re.compile(r"\bL o6/gb;".replace(" ", "")),
               re.compile(r"\bha\.c\b"),
               re.compile(r"\bLha/c;"),
+              re.compile(r"new\s+ja\.g0\s*\("),
+              re.compile(r"new\s+o6\.gb\s*\("),
+              re.compile(r"\bgb\.a\s*\("),
+              re.compile(r"\bLja/g0;"),
               re.compile(r"\bib\.b\b"),
               re.compile(r"\bla\.p\b"),
           ]
