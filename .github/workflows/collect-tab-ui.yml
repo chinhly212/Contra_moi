@@ -1,6 +1,11 @@
 name: Collect ConTra tab UI classes
 
 on:
+  push:
+    branches:
+      - ui-recovery-inspect
+    paths:
+      - '.github/workflows/collect-tab-ui.yml'
   workflow_dispatch:
 
 permissions:
