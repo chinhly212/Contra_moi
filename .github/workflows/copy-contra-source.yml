@@ -1,0 +1,37 @@
+name: Copy full source from Contra
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/copy-contra-source.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  copy:
+    if: github.event.head_commit.message != 'Import complete source tree from Contra'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Contra_moi
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Clone original Contra source
+        run: git clone --depth 1 --branch main https://github.com/chinhly212/Contra.git ../Contra-source
+      - name: Copy every tracked source file
+        run: |
+          rsync -a --delete \
+            --exclude='.git' \
+            --exclude='.github/workflows/copy-contra-source.yml' \
+            ../Contra-source/ ./
+      - name: Commit imported source
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m "Import complete source tree from Contra"
+            git push origin HEAD:main
+          fi
