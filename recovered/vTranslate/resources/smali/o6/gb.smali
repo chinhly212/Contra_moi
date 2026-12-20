@@ -510,7 +510,10 @@
     .line 239
     .line 240
     # Thin translucent white rim around the floating glass navigation surface.
-    const-wide v22, 0x99ffffff
+    sget-wide v22, Lib/a;->a:J
+    const/high16 v24, 0x3f19999a    # 0.6f
+    invoke-static {v22, v23, v24}, Lg1/t;->c(JF)J
+    move-result-wide v22
     const/high16 v24, 0x3f800000    # 1.0f
     invoke-static {v22, v23, v24}, Ln6/la;->a(JF)Lu/m;
     move-result-object v9
