@@ -1,0 +1,7 @@
+.class public interface abstract Lo0/h1;
+.super Ljava/lang/Object;
+.source "r8-map-id-bb02574aded0af919213c57d0f50d148c88c98caef131a68fe409deb0c1a7260"
+
+# interfaces
+.implements Lr0/d;
+.implements Lo0/x;

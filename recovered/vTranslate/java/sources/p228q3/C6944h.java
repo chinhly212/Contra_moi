@@ -1,0 +1,9 @@
+package p228q3;
+
+import androidx.datastore.preferences.protobuf.AbstractC0302v;
+
+/* JADX INFO: renamed from: q3.h */
+/* JADX INFO: compiled from: r8-map-id-bb02574aded0af919213c57d0f50d148c88c98caef131a68fe409deb0c1a7260 */
+/* JADX INFO: loaded from: classes.dex */
+public final class C6944h extends AbstractC0302v {
+}

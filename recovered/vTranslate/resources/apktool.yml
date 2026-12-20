@@ -1,0 +1,25 @@
+version: 3.0.3
+apkFileName: vTranslate_sign.apk
+usesFramework:
+  ids:
+  - 1
+sdkInfo:
+  minSdkVersion: 26
+  targetSdkVersion: 34
+versionInfo:
+  versionCode: 75
+  versionName: 8.0
+resourcesInfo:
+  packageId: 127
+doNotCompress:
+- arsc
+- jpg
+- mp3
+- png
+- so
+- assets/dexopt/baseline.prof
+- assets/dexopt/baseline.profm
+- assets/mlkit-google-ocr-models/gocr/gocr_models/line_recognition_legacy_mobile/tflite_langid.tflite
+- assets/mlkit-google-ocr-models/gocr/layout/line_clustering_custom_ops/model.tflite
+- assets/mlkit-google-ocr-models/gocr/layout/line_splitting_custom_ops/model.tflite
+- assets/mlkit-google-ocr-models/taser/detector/rpn_text_detector_mobile_space_to_depth_quantized_mbv2_v1.tflite

@@ -1,0 +1,4 @@
+APK: vTranslate_sign.apk
+APK SHA256: 04f626e7c237c301c83f0cf13202b49a676e04a74ea6c30b56f2481009578a0a
+APKTool version: 3.0.3
+Decoded files: 15125

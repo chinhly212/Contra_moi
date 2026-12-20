@@ -1,0 +1,9 @@
+package p314w6;
+
+import com.google.android.gms.internal.mlkit_vision_text_bundled_common.AbstractC1934ub;
+
+/* JADX INFO: renamed from: w6.f0 */
+/* JADX INFO: compiled from: r8-map-id-bb02574aded0af919213c57d0f50d148c88c98caef131a68fe409deb0c1a7260 */
+/* JADX INFO: loaded from: classes.dex */
+public final class C8598f0 extends AbstractC1934ub {
+}

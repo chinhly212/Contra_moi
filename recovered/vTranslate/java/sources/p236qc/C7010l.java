@@ -1,0 +1,27 @@
+package p236qc;
+
+import p191n6.AbstractC5813s7;
+import p348yd.C9173e;
+
+/* JADX INFO: renamed from: qc.l */
+/* JADX INFO: compiled from: r8-map-id-bb02574aded0af919213c57d0f50d148c88c98caef131a68fe409deb0c1a7260 */
+/* JADX INFO: loaded from: classes2.dex */
+public final class C7010l extends AbstractC5813s7 {
+
+    /* JADX INFO: renamed from: a */
+    public final C9173e f19724a;
+
+    /* JADX INFO: renamed from: b */
+    public final String f19725b;
+
+    public C7010l(C9173e c9173e) {
+        this.f19724a = c9173e;
+        this.f19725b = c9173e.mo8798a();
+    }
+
+    @Override // p191n6.AbstractC5813s7
+    /* JADX INFO: renamed from: a */
+    public final String mo8048a() {
+        return this.f19725b;
+    }
+}

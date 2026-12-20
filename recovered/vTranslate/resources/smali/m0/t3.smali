@@ -1,0 +1,52 @@
+.class public final Lm0/t3;
+.super Lkotlin/jvm/internal/r;
+.source "r8-map-id-bb02574aded0af919213c57d0f50d148c88c98caef131a68fe409deb0c1a7260"
+
+# interfaces
+.implements Lhc/a;
+
+
+# instance fields
+.field public final synthetic p:F
+
+
+# direct methods
+.method public constructor <init>(F)V
+    .locals 0
+
+    .line 1
+    iput p1, p0, Lm0/t3;->p:F
+
+    .line 2
+    .line 3
+    const/4 p1, 0x0
+
+    .line 4
+    invoke-direct {p0, p1}, Lkotlin/jvm/internal/r;-><init>(I)V
+
+    .line 5
+    .line 6
+    .line 7
+    return-void
+.end method
+
+
+# virtual methods
+.method public final invoke()Ljava/lang/Object;
+    .locals 1
+
+    .line 1
+    iget v0, p0, Lm0/t3;->p:F
+
+    .line 2
+    .line 3
+    invoke-static {v0}, Ljava/lang/Float;->valueOf(F)Ljava/lang/Float;
+
+    .line 4
+    .line 5
+    .line 6
+    move-result-object v0
+
+    .line 7
+    return-object v0
+.end method

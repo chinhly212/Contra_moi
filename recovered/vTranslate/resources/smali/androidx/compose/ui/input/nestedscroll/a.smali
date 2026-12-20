@@ -1,0 +1,29 @@
+.class public abstract Landroidx/compose/ui/input/nestedscroll/a;
+.super Ljava/lang/Object;
+.source "r8-map-id-bb02574aded0af919213c57d0f50d148c88c98caef131a68fe409deb0c1a7260"
+
+
+# direct methods
+.method public static final a(La1/p;Lp1/a;Lp1/d;)La1/p;
+    .locals 1
+
+    .line 1
+    new-instance v0, Landroidx/compose/ui/input/nestedscroll/NestedScrollElement;
+
+    .line 2
+    .line 3
+    invoke-direct {v0, p1, p2}, Landroidx/compose/ui/input/nestedscroll/NestedScrollElement;-><init>(Lp1/a;Lp1/d;)V
+
+    .line 4
+    .line 5
+    .line 6
+    invoke-interface {p0, v0}, La1/p;->j(La1/p;)La1/p;
+
+    .line 7
+    .line 8
+    .line 9
+    move-result-object p0
+
+    .line 10
+    return-object p0
+.end method

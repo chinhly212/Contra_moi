@@ -1,0 +1,160 @@
+.class public final Ln6/w4;
+.super Ljava/lang/Object;
+.source "r8-map-id-bb02574aded0af919213c57d0f50d148c88c98caef131a68fe409deb0c1a7260"
+
+# interfaces
+.implements Lcom/google/firebase/encoders/ObjectEncoder;
+
+
+# static fields
+.field public static final a:Ln6/w4;
+
+
+# direct methods
+.method static constructor <clinit>()V
+    .locals 3
+
+    .line 1
+    new-instance v0, Ln6/w4;
+
+    .line 2
+    .line 3
+    invoke-direct {v0}, Ljava/lang/Object;-><init>()V
+
+    .line 4
+    .line 5
+    .line 6
+    sput-object v0, Ln6/w4;->a:Ln6/w4;
+
+    .line 7
+    .line 8
+    const-string v0, "inferenceCommonLogEvent"
+
+    .line 9
+    .line 10
+    invoke-static {v0}, Lcom/google/firebase/encoders/FieldDescriptor;->builder(Ljava/lang/String;)Lcom/google/firebase/encoders/FieldDescriptor$Builder;
+
+    .line 11
+    .line 12
+    .line 13
+    move-result-object v0
+
+    .line 14
+    const/4 v1, 0x1
+
+    .line 15
+    const-string v2, "imageInfo"
+
+    .line 16
+    .line 17
+    invoke-static {v1, v0, v2}, Lh0/i;->x(ILcom/google/firebase/encoders/FieldDescriptor$Builder;Ljava/lang/String;)Lcom/google/firebase/encoders/FieldDescriptor$Builder;
+
+    .line 18
+    .line 19
+    .line 20
+    move-result-object v0
+
+    .line 21
+    const/4 v1, 0x2
+
+    .line 22
+    const-string v2, "detectorOptions"
+
+    .line 23
+    .line 24
+    invoke-static {v1, v0, v2}, Lh0/i;->x(ILcom/google/firebase/encoders/FieldDescriptor$Builder;Ljava/lang/String;)Lcom/google/firebase/encoders/FieldDescriptor$Builder;
+
+    .line 25
+    .line 26
+    .line 27
+    move-result-object v0
+
+    .line 28
+    const/4 v1, 0x3
+
+    .line 29
+    const-string v2, "loadDurationMs"
+
+    .line 30
+    .line 31
+    invoke-static {v1, v0, v2}, Lh0/i;->x(ILcom/google/firebase/encoders/FieldDescriptor$Builder;Ljava/lang/String;)Lcom/google/firebase/encoders/FieldDescriptor$Builder;
+
+    .line 32
+    .line 33
+    .line 34
+    move-result-object v0
+
+    .line 35
+    const/4 v1, 0x4
+
+    .line 36
+    const-string v2, "sessionDurationMs"
+
+    .line 37
+    .line 38
+    invoke-static {v1, v0, v2}, Lh0/i;->x(ILcom/google/firebase/encoders/FieldDescriptor$Builder;Ljava/lang/String;)Lcom/google/firebase/encoders/FieldDescriptor$Builder;
+
+    .line 39
+    .line 40
+    .line 41
+    move-result-object v0
+
+    .line 42
+    const/4 v1, 0x5
+
+    .line 43
+    const-string v2, "sessionTotalInferenceDurationMs"
+
+    .line 44
+    .line 45
+    invoke-static {v1, v0, v2}, Lh0/i;->x(ILcom/google/firebase/encoders/FieldDescriptor$Builder;Ljava/lang/String;)Lcom/google/firebase/encoders/FieldDescriptor$Builder;
+
+    .line 46
+    .line 47
+    .line 48
+    move-result-object v0
+
+    .line 49
+    const/4 v1, 0x6
+
+    .line 50
+    invoke-static {v1, v0}, Ln6/l0;->s(ILcom/google/firebase/encoders/FieldDescriptor$Builder;)V
+
+    .line 51
+    .line 52
+    .line 53
+    return-void
+.end method
+
+
+# virtual methods
+.method public final synthetic encode(Ljava/lang/Object;Ljava/lang/Object;)V
+    .locals 0
+
+    .line 1
+    if-nez p1, :cond_0
+
+    .line 2
+    .line 3
+    check-cast p2, Lcom/google/firebase/encoders/ObjectEncoderContext;
+
+    .line 4
+    .line 5
+    const/4 p1, 0x0
+
+    .line 6
+    throw p1
+
+    .line 7
+    :cond_0
+    new-instance p1, Ljava/lang/ClassCastException;
+
+    .line 8
+    .line 9
+    invoke-direct {p1}, Ljava/lang/ClassCastException;-><init>()V
+
+    .line 10
+    .line 11
+    .line 12
+    throw p1
+.end method

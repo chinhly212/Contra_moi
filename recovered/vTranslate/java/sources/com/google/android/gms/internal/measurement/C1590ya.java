@@ -1,0 +1,12 @@
+package com.google.android.gms.internal.measurement;
+
+import p027b9.C0997g;
+
+/* JADX INFO: renamed from: com.google.android.gms.internal.measurement.ya */
+/* JADX INFO: compiled from: r8-map-id-bb02574aded0af919213c57d0f50d148c88c98caef131a68fe409deb0c1a7260 */
+/* JADX INFO: loaded from: classes.dex */
+public final class C1590ya implements InterfaceC1554va {
+
+    /* JADX INFO: renamed from: a */
+    public static final C1294a5 f3974a = new C0997g(AbstractC1572x4.m3608a("com.google.android.gms.measurement"), "", "", true, true).m2345i("measurement.integration.disable_firebase_instance_id", false);
+}

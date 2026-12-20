@@ -1,0 +1,48 @@
+package com.google.firebase.database.core.persistence;
+
+import com.google.firebase.database.core.CompoundWrite;
+import com.google.firebase.database.core.Path;
+import com.google.firebase.database.core.UserWriteRecord;
+import com.google.firebase.database.core.view.CacheNode;
+import com.google.firebase.database.core.view.QuerySpec;
+import com.google.firebase.database.snapshot.ChildKey;
+import com.google.firebase.database.snapshot.Node;
+import java.util.List;
+import java.util.Set;
+import java.util.concurrent.Callable;
+
+/* JADX INFO: compiled from: r8-map-id-bb02574aded0af919213c57d0f50d148c88c98caef131a68fe409deb0c1a7260 */
+/* JADX INFO: loaded from: classes.dex */
+public interface PersistenceManager {
+    void applyUserWriteToServerCache(Path path, CompoundWrite compoundWrite);
+
+    void applyUserWriteToServerCache(Path path, Node node);
+
+    List<UserWriteRecord> loadUserWrites();
+
+    void removeAllUserWrites();
+
+    void removeUserWrite(long j10);
+
+    <T> T runInTransaction(Callable<T> callable);
+
+    void saveUserMerge(Path path, CompoundWrite compoundWrite, long j10);
+
+    void saveUserOverwrite(Path path, Node node, long j10);
+
+    CacheNode serverCache(QuerySpec querySpec);
+
+    void setQueryActive(QuerySpec querySpec);
+
+    void setQueryComplete(QuerySpec querySpec);
+
+    void setQueryInactive(QuerySpec querySpec);
+
+    void setTrackedQueryKeys(QuerySpec querySpec, Set<ChildKey> set);
+
+    void updateServerCache(Path path, CompoundWrite compoundWrite);
+
+    void updateServerCache(QuerySpec querySpec, Node node);
+
+    void updateTrackedQueryKeys(QuerySpec querySpec, Set<ChildKey> set, Set<ChildKey> set2);
+}

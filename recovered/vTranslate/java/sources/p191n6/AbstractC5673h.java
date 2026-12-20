@@ -1,0 +1,59 @@
+package p191n6;
+
+import java.util.logging.Level;
+import java.util.logging.Logger;
+import kotlinx.serialization.json.internal.AbstractJsonLexerKt;
+import p123i4.AbstractC3772a;
+
+/* JADX INFO: renamed from: n6.h */
+/* JADX INFO: compiled from: r8-map-id-bb02574aded0af919213c57d0f50d148c88c98caef131a68fe409deb0c1a7260 */
+/* JADX INFO: loaded from: classes.dex */
+public abstract class AbstractC5673h {
+
+    /* JADX INFO: renamed from: a */
+    public static final /* synthetic */ int f16512a = 0;
+
+    /* JADX INFO: renamed from: a */
+    public static String m7806a(String str, Object... objArr) {
+        int iIndexOf;
+        String string;
+        int i10 = 0;
+        for (int i11 = 0; i11 < objArr.length; i11++) {
+            Object obj = objArr[i11];
+            if (obj == null) {
+                string = AbstractJsonLexerKt.NULL;
+            } else {
+                try {
+                    string = obj.toString();
+                } catch (Exception e10) {
+                    String str2 = obj.getClass().getName() + '@' + Integer.toHexString(System.identityHashCode(obj));
+                    Logger.getLogger("com.google.common.base.Strings").log(Level.WARNING, "Exception during lenientFormat for " + str2, (Throwable) e10);
+                    StringBuilder sbM6080q = AbstractC3772a.m6080q("<", str2, " threw ");
+                    sbM6080q.append(e10.getClass().getName());
+                    sbM6080q.append(">");
+                    string = sbM6080q.toString();
+                }
+            }
+            objArr[i11] = string;
+        }
+        StringBuilder sb2 = new StringBuilder((objArr.length * 16) + str.length());
+        int i12 = 0;
+        while (i10 < objArr.length && (iIndexOf = str.indexOf("%s", i12)) != -1) {
+            sb2.append((CharSequence) str, i12, iIndexOf);
+            sb2.append(objArr[i10]);
+            i12 = iIndexOf + 2;
+            i10++;
+        }
+        sb2.append((CharSequence) str, i12, str.length());
+        if (i10 < objArr.length) {
+            sb2.append(" [");
+            sb2.append(objArr[i10]);
+            for (int i13 = i10 + 1; i13 < objArr.length; i13++) {
+                sb2.append(", ");
+                sb2.append(objArr[i13]);
+            }
+            sb2.append(AbstractJsonLexerKt.END_LIST);
+        }
+        return sb2.toString();
+    }
+}

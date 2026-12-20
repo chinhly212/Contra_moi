@@ -1,0 +1,57 @@
+package com.k2fsa.sherpa.onnx;
+
+import android.content.res.AssetManager;
+import kotlin.Metadata;
+import kotlin.jvm.internal.AbstractC4257i;
+import kotlin.jvm.internal.AbstractC4265q;
+
+/* JADX INFO: compiled from: r8-map-id-bb02574aded0af919213c57d0f50d148c88c98caef131a68fe409deb0c1a7260 */
+/* JADX INFO: loaded from: classes.dex */
+@Metadata(m6636d1 = {"\u0000:\n\u0002\u0018\u0002\n\u0002\u0010\u0000\n\u0002\u0018\u0002\n\u0000\n\u0002\u0018\u0002\n\u0002\b\u0003\n\u0002\u0010\t\n\u0002\b\u0005\n\u0002\u0018\u0002\n\u0002\b\u0002\n\u0002\u0010\u0014\n\u0000\n\u0002\u0010\b\n\u0000\n\u0002\u0018\u0002\n\u0002\b\f\u0018\u0000  2\u00020\u0001:\u0001 B\u001b\u0012\n\b\u0002\u0010\u0003\u001a\u0004\u0018\u00010\u0002\u0012\u0006\u0010\u0005\u001a\u00020\u0004¢\u0006\u0004\b\u0006\u0010\u0007J \u0010\t\u001a\u00020\b2\u0006\u0010\u0003\u001a\u00020\u00022\u0006\u0010\u0005\u001a\u00020\u0004H\u0082 ¢\u0006\u0004\b\t\u0010\nJ\u0018\u0010\u000b\u001a\u00020\b2\u0006\u0010\u0005\u001a\u00020\u0004H\u0082 ¢\u0006\u0004\b\u000b\u0010\fJ\u0018\u0010\u000f\u001a\u00020\u000e2\u0006\u0010\r\u001a\u00020\bH\u0082 ¢\u0006\u0004\b\u000f\u0010\u0010J(\u0010\u0016\u001a\u00020\u00152\u0006\u0010\r\u001a\u00020\b2\u0006\u0010\u0012\u001a\u00020\u00112\u0006\u0010\u0014\u001a\u00020\u0013H\u0082 ¢\u0006\u0004\b\u0016\u0010\u0017J\u0018\u0010\u0018\u001a\u00020\u00132\u0006\u0010\r\u001a\u00020\bH\u0082 ¢\u0006\u0004\b\u0018\u0010\u0019J\u000f\u0010\u001a\u001a\u00020\u000eH\u0004¢\u0006\u0004\b\u001a\u0010\u001bJ\r\u0010\u001c\u001a\u00020\u000e¢\u0006\u0004\b\u001c\u0010\u001bJ\u001d\u0010\u0016\u001a\u00020\u00152\u0006\u0010\u0012\u001a\u00020\u00112\u0006\u0010\u0014\u001a\u00020\u0013¢\u0006\u0004\b\u0016\u0010\u001dR\u0016\u0010\r\u001a\u00020\b8\u0002@\u0002X\u0082\u000e¢\u0006\u0006\n\u0004\b\r\u0010\u001eR\u0011\u0010\u0014\u001a\u00020\u00138F¢\u0006\u0006\u001a\u0004\b\u0018\u0010\u001f¨\u0006!"}, m6637d2 = {"Lcom/k2fsa/sherpa/onnx/OfflineSpeechDenoiser;", "", "Landroid/content/res/AssetManager;", "assetManager", "Lcom/k2fsa/sherpa/onnx/OfflineSpeechDenoiserConfig;", "config", "<init>", "(Landroid/content/res/AssetManager;Lcom/k2fsa/sherpa/onnx/OfflineSpeechDenoiserConfig;)V", "", "newFromAsset", "(Landroid/content/res/AssetManager;Lcom/k2fsa/sherpa/onnx/OfflineSpeechDenoiserConfig;)J", "newFromFile", "(Lcom/k2fsa/sherpa/onnx/OfflineSpeechDenoiserConfig;)J", "ptr", "Lsb/d0;", "delete", "(J)V", "", "samples", "", "sampleRate", "Lcom/k2fsa/sherpa/onnx/DenoisedAudio;", "run", "(J[FI)Lcom/k2fsa/sherpa/onnx/DenoisedAudio;", "getSampleRate", "(J)I", "finalize", "()V", "release", "([FI)Lcom/k2fsa/sherpa/onnx/DenoisedAudio;", "J", "()I", "Companion", "sherpa_onnx_release"}, m6638k = 1, m6639mv = {1, 7, 1}, m6641xi = 48)
+public final class OfflineSpeechDenoiser {
+    private long ptr;
+
+    static {
+        System.loadLibrary("sherpa-onnx-jni");
+    }
+
+    public OfflineSpeechDenoiser(AssetManager assetManager, OfflineSpeechDenoiserConfig config) {
+        AbstractC4265q.m6673f(config, "config");
+        this.ptr = assetManager != null ? newFromAsset(assetManager, config) : newFromFile(config);
+    }
+
+    private final native void delete(long ptr);
+
+    private final native int getSampleRate(long ptr);
+
+    private final native long newFromAsset(AssetManager assetManager, OfflineSpeechDenoiserConfig config);
+
+    private final native long newFromFile(OfflineSpeechDenoiserConfig config);
+
+    private final native DenoisedAudio run(long ptr, float[] samples, int sampleRate);
+
+    public final void finalize() {
+        long j10 = this.ptr;
+        if (j10 != 0) {
+            delete(j10);
+            this.ptr = 0L;
+        }
+    }
+
+    public final int getSampleRate() {
+        return getSampleRate(this.ptr);
+    }
+
+    public final void release() {
+        finalize();
+    }
+
+    public final DenoisedAudio run(float[] samples, int sampleRate) {
+        AbstractC4265q.m6673f(samples, "samples");
+        return run(this.ptr, samples, sampleRate);
+    }
+
+    public /* synthetic */ OfflineSpeechDenoiser(AssetManager assetManager, OfflineSpeechDenoiserConfig offlineSpeechDenoiserConfig, int i10, AbstractC4257i abstractC4257i) {
+        this((i10 & 1) != 0 ? null : assetManager, offlineSpeechDenoiserConfig);
+    }
+}
