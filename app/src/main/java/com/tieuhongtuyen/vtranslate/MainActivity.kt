@@ -139,25 +139,60 @@ private fun HomeScreen() {
 
 @Composable
 private fun EditorScreen() {
+    var draft by remember { mutableStateOf("") }
+    val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
     Column(
         Modifier.fillMaxSize().padding(horizontal = 20.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         Text("EDITOR", color = Ink, fontSize = 23.sp, fontWeight = FontWeight.Bold)
-        Text("Khu vực biên tập nội dung", color = Muted, fontSize = 13.sp)
-        GlassCard {
-            Icon(Icons.Rounded.Description, null, tint = Accent, modifier = Modifier.size(30.dp))
+        Text("Soạn thảo nội dung ngay trên thiết bị", color = Muted, fontSize = 13.sp)
+        GlassCard(Modifier.fillMaxWidth()) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Rounded.Description, null, tint = Accent, modifier = Modifier.size(26.dp))
+                Spacer(Modifier.width(10.dp))
+                Column(Modifier.weight(1f)) {
+                    Text("Bản nháp", color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
+                    Text("${draft.length} ký tự · ${draft.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }.size} từ", color = Muted, fontSize = 12.sp)
+                }
+            }
+            Spacer(Modifier.height(14.dp))
+            OutlinedTextField(
+                value = draft,
+                onValueChange = { draft = it },
+                modifier = Modifier.fillMaxWidth().heightIn(min = 190.dp),
+                placeholder = { Text("Nhập hoặc dán nội dung cần biên tập…") },
+                shape = RoundedCornerShape(16.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = Accent,
+                    unfocusedBorderColor = Line
+                )
+            )
             Spacer(Modifier.height(12.dp))
-            Text("Dự án mới", color = Ink, fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
-            Spacer(Modifier.height(5.dp))
-            Text("Khu vực làm việc sẽ hiển thị nội dung bạn chọn để chỉnh sửa.", color = Muted, fontSize = 13.sp, lineHeight = 19.sp)
-            Spacer(Modifier.height(16.dp))
-            OutlinedButton(onClick = { }, modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp)) {
-                Icon(Icons.Rounded.Add, null)
-                Spacer(Modifier.width(8.dp))
-                Text("Tạo nội dung")
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                OutlinedButton(
+                    onClick = { clipboard.setText(androidx.compose.ui.text.AnnotatedString(draft)) },
+                    enabled = draft.isNotBlank(),
+                    modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(14.dp)
+                ) {
+                    Icon(Icons.Rounded.ContentCopy, null)
+                    Spacer(Modifier.width(6.dp))
+                    Text("Sao chép")
+                }
+                OutlinedButton(
+                    onClick = { draft = "" },
+                    enabled = draft.isNotEmpty(),
+                    modifier = Modifier.weight(1f),
+                    shape = RoundedCornerShape(14.dp)
+                ) {
+                    Icon(Icons.Rounded.DeleteOutline, null)
+                    Spacer(Modifier.width(6.dp))
+                    Text("Xóa")
+                }
             }
         }
+        Text("Bản nháp hiện chỉ lưu trong phiên mở ứng dụng; chưa đồng bộ lên tài khoản.", color = Muted, fontSize = 11.sp)
     }
 }
 
