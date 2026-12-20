@@ -439,7 +439,7 @@
     .line 211
     .line 212
     .line 213
-    const/16 v13, 0x7a
+    const/16 v13, 0x78
 
     .line 214
     .line 215
@@ -447,7 +447,9 @@
 
     .line 216
     .line 217
-    const/4 v2, 0x0
+    new-instance v2, Lcom/tieuhongtuyen/vtranslate/ui/LiquidGlassShape;
+
+    invoke-direct {v2}, Lcom/tieuhongtuyen/vtranslate/ui/LiquidGlassShape;-><init>()V
 
     .line 218
     move-object/from16 v17, v1
