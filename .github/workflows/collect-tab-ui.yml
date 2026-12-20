@@ -62,6 +62,8 @@ jobs:
               re.compile(r"\bL o6/gb;".replace(" ", "")),
               re.compile(r"\bha\.c\b"),
               re.compile(r"\bLha/c;"),
+              re.compile(r"\bib\.b\b"),
+              re.compile(r"\bla\.p\b"),
           ]
           selected = set()
           report = []
@@ -80,7 +82,7 @@ jobs:
                   report.extend(f"{n}: {line}" for n, line in hits[:100])
           # Include all ya package classes, needed to resolve nav item models/icons.
           # Explicitly include Activity content callback and bottom-nav renderer classes.
-          for rel in ("ha/c.java", "ce/c.java"):
+          for rel in ("ha/c.java", "ce/c.java", "ib/b.java", "la/p.java", "w8/m.java"):
               candidate = root / rel
               if candidate.exists():
                   selected.add(candidate)
