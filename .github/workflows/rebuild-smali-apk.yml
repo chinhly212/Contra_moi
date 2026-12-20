@@ -1,4 +1,4 @@
-name: Rebuild ConTra from recovered Smali (test)
+name: Build ConTra release APK (fixed signing key)
 
 on:
   workflow_dispatch:
@@ -39,37 +39,23 @@ jobs:
             -o "$RUNNER_TEMP/apktool.jar"
           echo "dbf930b076c6b9be08d57c449cacefc3bdd6b71ebd59b3066fc0e1f5b14f9423  $RUNNER_TEMP/apktool.jar" | sha256sum -c -
 
-      - name: Generate temporary test signing key
+      - name: Restore permanent ConTra release keystore
         shell: bash
         env:
-          KEYSTORE_PASSWORD: contra-test-store
-          KEY_ALIAS: contra-test
-          KEY_PASSWORD: contra-test-key
+          CONTRA_KEYSTORE_BASE64: ${{ secrets.CONTRA_KEYSTORE_BASE64 }}
         run: |
           set -euo pipefail
-          keytool -genkeypair -noprompt \
-            -keystore "$RUNNER_TEMP/contra-test.jks" \
-            -storetype JKS \
-            -storepass "$KEYSTORE_PASSWORD" \
-            -keypass "$KEY_PASSWORD" \
-            -alias "$KEY_ALIAS" \
-            -dname "CN=ConTra Temporary Test,O=ConTra,C=VN" \
-            -keyalg RSA -keysize 2048 -validity 3650
-          keytool -exportcert -keystore "$RUNNER_TEMP/contra-test.jks" -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" \
-            > "$RUNNER_TEMP/test-cert.der"
-          openssl dgst -sha256 -binary "$RUNNER_TEMP/test-cert.der" | base64 -w0 > "$RUNNER_TEMP/test-cert-sha256.txt"
-          sha256sum "$RUNNER_TEMP/test-cert.der" | awk '{print $1}' > "$RUNNER_TEMP/test-cert-sha256-hex.txt"
-          test -s "$RUNNER_TEMP/test-cert-sha256.txt"
-          test -s "$RUNNER_TEMP/test-cert-sha256-hex.txt"
+          test -n "$CONTRA_KEYSTORE_BASE64"
+          printf '%s' "$CONTRA_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/contra-release.jks"
+          test -s "$RUNNER_TEMP/contra-release.jks"
 
-      - name: Pin integrity check to this test certificate
+      - name: Pin integrity check to permanent release certificate
         shell: bash
         run: |
           set -euo pipefail
           SMALI="recovered/vTranslate/resources/smali/com/tieuhongtuyen/vtranslate/MainActivity.smali"
           OLD_PIN="vrb5ZrwQ5d8pGl5fVmRMoIit4n6PV3Z6IYO7unJwzpQ="
-          NEW_PIN="$(cat "$RUNNER_TEMP/test-cert-sha256.txt")"
-          test "${#NEW_PIN}" -gt 30
+          NEW_PIN="1ZF8Y2de7Qq9keSxox2XKvoe9w47gR5DeXNpncRl7w0="
           python3 - "$SMALI" "$OLD_PIN" "$NEW_PIN" <<'PY'
           import pathlib, sys
           path = pathlib.Path(sys.argv[1])
@@ -82,7 +68,7 @@ jobs:
           check = path.read_text(encoding="utf-8")
           if check.count(new) != 1 or old in check:
               raise SystemExit("Certificate pin replacement verification failed")
-          print("Updated one exact SHA-256 certificate pin; integrity check remains enabled.")
+          print("Pinned integrity check to the permanent ConTra release certificate.")
           PY
 
       - name: Rebuild APK from decoded Smali and resources
@@ -135,36 +121,36 @@ jobs:
           grep -F "versionCode='75'" "$RUNNER_TEMP/badging.txt"
           grep -F "versionName='8.0'" "$RUNNER_TEMP/badging.txt"
 
-      - name: Align, sign and verify test APK
+      - name: Align, sign and verify release APK
         shell: bash
         env:
-          KEYSTORE_PASSWORD: contra-test-store
-          KEY_ALIAS: contra-test
-          KEY_PASSWORD: contra-test-key
+          CONTRA_STORE_PASSWORD: ${{ secrets.CONTRA_STORE_PASSWORD }}
+          CONTRA_KEY_ALIAS: ${{ secrets.CONTRA_KEY_ALIAS }}
+          CONTRA_KEY_PASSWORD: ${{ secrets.CONTRA_KEY_PASSWORD }}
         run: |
           set -euo pipefail
+          test -n "$CONTRA_STORE_PASSWORD"
+          test -n "$CONTRA_KEY_ALIAS"
+          test -n "$CONTRA_KEY_PASSWORD"
           BT="$ANDROID_HOME/build-tools/35.0.0"
           "$BT/zipalign" -f -p 4 "$RUNNER_TEMP/contra-unsigned.apk" "$RUNNER_TEMP/contra-aligned.apk"
           "$BT/apksigner" sign \
-            --ks "$RUNNER_TEMP/contra-test.jks" \
-            --ks-key-alias "$KEY_ALIAS" \
-            --ks-pass env:KEYSTORE_PASSWORD \
-            --key-pass env:KEY_PASSWORD \
-            --out "$RUNNER_TEMP/ConTra-test.apk" \
+            --ks "$RUNNER_TEMP/contra-release.jks" \
+            --ks-key-alias "$CONTRA_KEY_ALIAS" \
+            --ks-pass env:CONTRA_STORE_PASSWORD \
+            --key-pass env:CONTRA_KEY_PASSWORD \
+            --out "$RUNNER_TEMP/ConTra-release.apk" \
             "$RUNNER_TEMP/contra-aligned.apk"
-          "$BT/apksigner" verify --verbose --print-certs "$RUNNER_TEMP/ConTra-test.apk" | tee "$RUNNER_TEMP/signature-report.txt"
-          EXPECTED_HEX="$(cat "$RUNNER_TEMP/test-cert-sha256-hex.txt")"
-          grep -F "$EXPECTED_HEX" "$RUNNER_TEMP/signature-report.txt"
+          "$BT/apksigner" verify --verbose --print-certs "$RUNNER_TEMP/ConTra-release.apk" | tee "$RUNNER_TEMP/signature-report.txt"
+          grep -F "1ZF8Y2de7Qq9keSxox2XKvoe9w47gR5DeXNpncRl7w0=" "$RUNNER_TEMP/signature-report.txt"
 
-      - name: Upload test APK and reports
+      - name: Upload release APK and reports
         uses: actions/upload-artifact@v4
         with:
-          name: ConTra-smali-test-apk
+          name: ConTra-release-apk
           path: |
-            ${{ runner.temp }}/ConTra-test.apk
+            ${{ runner.temp }}/ConTra-release.apk
             ${{ runner.temp }}/signature-report.txt
             ${{ runner.temp }}/badging.txt
-            ${{ runner.temp }}/test-cert-sha256.txt
-            ${{ runner.temp }}/test-cert-sha256-hex.txt
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 30
