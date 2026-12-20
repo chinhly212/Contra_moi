@@ -107,8 +107,7 @@ private fun HomeScreen() {
             GlassCard {
                 Text("Xin chào!", color = Muted, fontSize = 13.sp)
                 Spacer(Modifier.height(5.dp))
-                Text("Bắt đầu sáng tạo
-cùng ConTra.", color = Ink, fontSize = 25.sp, lineHeight = 31.sp, fontWeight = FontWeight.SemiBold)
+                Text("Bắt đầu sáng tạo\ncùng ConTra.", color = Ink, fontSize = 25.sp, lineHeight = 31.sp, fontWeight = FontWeight.SemiBold)
                 Spacer(Modifier.height(18.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Rounded.AutoAwesome, null, tint = Accent)
