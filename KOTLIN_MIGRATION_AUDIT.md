@@ -340,3 +340,9 @@ No subtitle or TTS class has been replaced in the active APK build. This review 
 - Uses the separately restored `VieNeuWavReader` and `KaldiFbankExtractor` instead of duplicating their algorithms. Temporary raw/16 kHz/48 kHz files are deleted in a `finally` block.
 - The original Java cloner and DEX/Smali remain unchanged and active. The Kotlin port has not yet been compiled against the real ONNX Runtime / FFmpegKit Android dependencies, compared numerically against the original APK, or device-tested. Do not switch the app's DI/call sites or remove the Java implementation until those checks pass.
 - Follow-up validation must verify ONNX output buffer handling, model compatibility, FFmpegKit return-code behavior, URI display-name fallback, and voice catalog persistence on device.
+## OCR model and interface Kotlin restoration (2026-12-26)
+
+- Added `OcrBlock.kt` as a Kotlin data class with the original non-null `String text` and Android `Rect boundingBox` constructor/property order; generated `componentN`, `copy`, equality, hash and string methods match the recovered Kotlin data-class shape.
+- Added `OcrResult.kt` as a mutable Kotlin class with a no-argument constructor and the exact original public properties: `x0` through `x3`, `y0` through `y3`, `label` (default empty string), and `prob`. It is deliberately not a data class.
+- Added `OcrEngine.kt` with the original `Context` initializer, suspend `recognize(Bitmap): String` and `recognizeToBlocks(Bitmap): List<OcrBlock>` methods, release hook, and default reset/filter/calibration methods (`isCalibrated` defaults to false).
+- These are source-only migrations. The original Java files remain active; Paddle JNI, OCR engine implementation, native library packaging and all call sites are unchanged. Kotlin validation is running but these new OCR files have not yet been confirmed by a successful CI result or device test.
