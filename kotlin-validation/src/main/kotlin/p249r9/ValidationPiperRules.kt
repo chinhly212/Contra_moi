@@ -1,8 +1,9 @@
 package p249r9
 
-import android.app.Application
+import android.content.Context
 
+/** Compile-only signatures matching the recovered Piper rules manager. */
 object AbstractC7192g {
-    @JvmStatic fun m9790b(application: Application): List<String> = emptyList()
-    @JvmStatic fun m9789a(rules: List<String>) {}
+    @JvmStatic fun m9790b(context: Context): List<Any> = emptyList()
+    @JvmStatic fun m9789a(rules: List<Any>) {}
 }
