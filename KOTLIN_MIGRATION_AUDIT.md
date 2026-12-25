@@ -193,3 +193,19 @@ No subtitle or TTS class has been replaced in the active APK build. This review 
 - Corrected the shape-header regex to match both single-quoted and double-quoted NPY dictionary keys.
 - `VieNeuNormalizer` remains Java for now. Its recovered body delegates to obfuscated dependency `AbstractC7200o.m9798d(text, EnumC7197l.f20202s)`; the exact normalization pattern and enum semantics must be resolved before replacing it. A guessed regex or generic Unicode normalizer would risk changing Vietnamese pronunciation.
 - No Java source was removed or edited. The Kotlin files are not yet wired into the APK build or device-tested. CI status must be checked separately before claiming compilation.
+
+
+## Fourth Kotlin source migration slice (2026-12-26)
+
+### VieNeuNormalizer
+
+- Added `recovered/vTranslate/kotlinsrc/com/tieuhongtuyen/vtranslate/core/tts/vieneu/VieNeuNormalizer.kt` as a Kotlin singleton with `normalize(String): String`.
+- Preserved the exact recovered delegation to `AbstractC7200o.m9798d(text, EnumC7197l.f20202s)`; the underlying normalization rules remain in the original runtime dependency, avoiding a guessed replacement.
+- Added a JVM static bridge with `@JvmStatic` while retaining the Kotlin object instance method, to ease Java/Kotlin interoperability.
+- The Java recovered source remains untouched. The new Kotlin source is not yet wired into the APK build. The validation run triggered by the preceding NPY-reader commit is still compiling; it does not yet prove this latest normalizer commit compiles.
+
+### VieNeuTokenizer conversion assessment
+
+- The class is a substantial Kotlin-originated component with Android Context, model-manager and phonemizer dependencies; tokenizer JSON loading, BPE merges, byte-to-Unicode mapping, emotion token IDs, and 17-column code-row construction all need preservation.
+- JADX output for `encode(String)` contains explicitly marked duplicated/removed instructions and malformed decompilation fragments. Do not mechanically port that method from this Java rendering. Recover its Kotlin metadata/call sites and validate behavior before replacing it.
+- DI-generated `VieNeuTokenizer_Factory` is generated wiring, not a hand-maintained application feature; keep it intact until a full build system replaces the recovered DEX packaging.
