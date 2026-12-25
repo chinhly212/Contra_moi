@@ -225,3 +225,18 @@ No subtitle or TTS class has been replaced in the active APK build. This review 
 ### CI note
 
 - Earlier failures were caused by the validation project's Java/Kotlin JVM target mismatch (Java 17 vs Kotlin 1.8). The Gradle Kotlin target has now been set to JVM 17. A successful run for the corrected configuration and this tokenizer source is still required; do not treat previous failed runs as validation.
+
+
+## Sixth Kotlin source migration slice (2026-12-26)
+
+### VieNeuVoiceCatalog
+
+- Added `recovered/vTranslate/kotlinsrc/com/tieuhongtuyen/vtranslate/core/tts/vieneu/VieNeuVoiceCatalog.kt` (initial commit `8df1d4d`, follow-up `28f89af`).
+- Ported voice package loading from `voices_v3_turbo.json`, user-clone loading from `user_voices_v3_turbo.json`, speaker embeddings, reference-code matrices, default voice selection, clone aliases, lookup fallbacks, clone persistence/deletion, display-name sorting with Vietnamese collation, fallback voice list and package-outdated check.
+- Retained the existing JSON filenames, keys, clone ID prefix, user-facing labels, and default voice name. Original Java source remains untouched.
+- This port is not yet integrated into the APK. It requires compile validation against the real Java `VieNeuModelManager` and runtime tests with both JSON files, especially clone overwrite/deletion and default-voice fallback behavior.
+
+### Kotlin validation status
+
+- The current isolated CI compilation is failing for source-set reasons, not a passing full-app build: it sees both Java and Kotlin `ConTraLoginActivity` definitions and lacks the recovered Java/obfuscated dependencies referenced by `VieNeuNormalizer`, `VieNeuTokenizer`, and the VieNeu classes.
+- The validator must be corrected to distinguish Kotlin source files from Java source files and provide the actual first-party Java dependency sources (or dedicated validation stubs) before any source can be marked compiled. No APK workflow or installed app has been changed by these Kotlin additions.
