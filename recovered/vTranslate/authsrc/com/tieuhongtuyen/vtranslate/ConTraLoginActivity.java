@@ -1,3 +1,4 @@
+// ConTra email/password login; sessions are not device-bound.
 package com.tieuhongtuyen.vtranslate;
 import android.app.Activity;
 import android.app.AlertDialog;
