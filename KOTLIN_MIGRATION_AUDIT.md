@@ -376,3 +376,14 @@ No subtitle or TTS class has been replaced in the active APK build. This review 
 - CI exposed a missing `return` in `VieNeuModelManager.downloadAndExtract`; changed the method to return its `try` expression. Earlier failures also occurred before compile-only FFmpegKit/ONNX stand-ins were included in the checked-out commit. A fresh run is required to establish the result.
 - `PaddleOcrEngine.kt` now skips nullable slots in the JNI-returned `OcrResult[]`, matching the recovered Java null guard.
 - These isolated validation stubs are compile-time scaffolding only; they do not substitute for the actual Android dependencies or native/runtime tests.
+## Gemini Web authentication exception Kotlin restoration (2026-12-26)
+
+- Added a Kotlin top-level class with a backtick-escaped JVM name `GeminiWebClient$GeminiWebAuthException`, preserving the original binary class name and its single non-null `String message` constructor.
+- The recovered Java exception remains active until the full GeminiWebClient source/call-site set is checked and runtime packaging is validated.
+
+## Additional PaddleOCR parity inspection
+
+- Confirmed the recovered row grouping uses the arithmetic mean of existing row center-Y values; Kotlin uses the same mean calculation and the 0.5 × incoming block-height tolerance.
+- Confirmed the recovered median is the sorted list element at `size / 2` (upper middle for even counts); Kotlin uses the same index.
+- Confirmed the recovered label trimming removes leading/trailing whitespace before creating `OcrBlock`; Kotlin uses `trim()`.
+- Confirmed the original JNI result loop explicitly skips null array entries; the Kotlin port now includes the same guard.
