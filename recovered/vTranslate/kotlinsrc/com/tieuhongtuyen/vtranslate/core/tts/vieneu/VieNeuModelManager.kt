@@ -169,11 +169,11 @@ class VieNeuModelManager(private val context: Context) {
 
     private fun openFollowingRedirects(url: String): HttpURLConnection {
         var current = URL(url)
-        repeat(MAX_REDIRECTS + 1) { redirectCount ->
+        for (redirectCount in 0..MAX_REDIRECTS) {
             val connection = (current.openConnection() as HttpURLConnection).apply {
                 connectTimeout = CONNECT_TIMEOUT_MS
                 readTimeout = READ_TIMEOUT_MS
-                instanceFollowRedirects = true
+                instanceFollowRedirects = false
                 connect()
             }
             val code = connection.responseCode
@@ -183,7 +183,7 @@ class VieNeuModelManager(private val context: Context) {
                     Log.d(TAG, "Chuyển hướng tải ($code) tới: $location")
                     connection.disconnect()
                     current = URL(current, location)
-                    return@repeat
+                    continue
                 }
             }
             if (code !in 200..299) {
