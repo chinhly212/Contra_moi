@@ -409,3 +409,13 @@ No subtitle or TTS class has been replaced in the active APK build. This review 
 - These stand-ins exist only under kotlin-validation/src/main/kotlin; they are not packaged into ConTra and do not replace the recovered Java runtime classes.
 - The prior CI run 51866826179 failed on unresolved dependency-provider and Piper/Firebase symbols. The corrected source has been committed, but a fresh CI run is still required before claiming Kotlin compilation passes.
 - BubbleService, C3563b0, and C3576i remain Java runtime implementations. No manifest, service lifecycle, MediaProjection, overlay, or APK build behavior has been changed.
+
+
+## Bubble overlay state/action enums — 2026-12-26
+
+- Added `p113ha.EnumC3560a.kt` with the four recovered states: IDLE, SELECTING_CROP, SELECTING_REALTIME, RUNNING_REALTIME. Preserved Java-visible static aliases f8457p through f8460s using @JvmField.
+- Added `p113ha.EnumC3568e.kt` with all eleven recovered actions: CLOSE, FULLSCREEN, CROP, PLAY, EXECUTE_CROP, EXECUTE_REALTIME, TOGGLE_PAUSE, STOP_REALTIME, TRIGGER_MICTS, TOGGLE_TTS, TOGGLE_SUBTITLE. Preserved the six static aliases f8497p through f8502u, including the recovered alias f8498q -> PLAY.
+- These are staged Kotlin source files only. The Java originals remain active and no APK integration has occurred.
+- Source inventory correction: the current recovered Java source tree does not contain a standalone `p113ha/C3563b0.java`, although BubbleService and C3576i reference `C3563b0`. Its implementation must be located in recovered Smali or another source path before conversion; do not fabricate it.
+- `AbstractC3566d` is the actual recovered abstract overlay-window lifecycle base. Its add/remove/update behavior, lifecycle owners, Compose host and coroutine scope must be mapped before porting.
+- `BubbleService` remains unchanged; MediaProjection and ImageReader lifecycle remain in the Java implementation.
