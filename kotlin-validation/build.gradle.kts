@@ -7,6 +7,7 @@ kotlin {
     sourceSets {
         main {
             kotlin.srcDir("../recovered/vTranslate/authsrc")
+            kotlin.srcDir("../recovered/vTranslate/kotlinsrc")
         }
     }
 }
