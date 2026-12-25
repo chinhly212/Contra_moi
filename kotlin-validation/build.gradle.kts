@@ -8,6 +8,8 @@ kotlin {
         main {
             kotlin.srcDir("../recovered/vTranslate/authsrc")
             kotlin.srcDir("../recovered/vTranslate/kotlinsrc")
+            kotlin.srcDir("src/main/kotlin")
+            kotlin.include("**/*.kt")
         }
     }
 }
