@@ -96,7 +96,7 @@ object ChineseTextNormalizer {
             text = regexXingVerbParticle.replace(text, "那")
             text = regexXingNumber.replace(text, "那")
             text = regexPrepXing.replace(text, "那")
-            text = regexLeadingXing.replace(text, "$1那")
+            text = regexLeadingXing.replace(text, "\$1那")
         }
         if ("老节" in text || "老斧" in text) text = regexLaoYe.replace(text, "老爷")
         if ("贺节爷" in text) text = regexHeLaoYe.replace(text, "贺老爷")
