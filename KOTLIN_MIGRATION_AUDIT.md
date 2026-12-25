@@ -400,3 +400,12 @@ No subtitle or TTS class has been replaced in the active APK build. This review 
 - The generic obfuscated `p001a0/C0002a0` is shared by unrelated code paths (velocity tracking, media indexing and screen-capture resources). It must not be mechanically renamed or wholly converted as if it were only a capture-session class. Its `m6e()` cleanup path releases VirtualDisplay, ImageReader, MediaProjection and Bitmap.
 - `CapturePermissionActivity.kt` was compared with its Java original: request code 1001, MediaProjection permission intent, service action and extras match. It remains un-wired until manifest and service integration are validated.
 - No BubbleService or overlay-controller Java source was removed or replaced.
+
+## Validation environment correction — 2026-12-26
+
+- Corrected the compile-only C5979f stand-in to implement the recovered InterfaceC6858b contract and return the InterfaceC8652n component type.
+- Corrected the compile-only InterfaceC8652n stand-in to be an interface, matching the recovered Java declaration.
+- Corrected AbstractC7192g validation signatures to accept Android Context and preserve the list-shaped Piper rules API.
+- These stand-ins exist only under kotlin-validation/src/main/kotlin; they are not packaged into ConTra and do not replace the recovered Java runtime classes.
+- The prior CI run 51866826179 failed on unresolved dependency-provider and Piper/Firebase symbols. The corrected source has been committed, but a fresh CI run is still required before claiming Kotlin compilation passes.
+- BubbleService, C3563b0, and C3576i remain Java runtime implementations. No manifest, service lifecycle, MediaProjection, overlay, or APK build behavior has been changed.
