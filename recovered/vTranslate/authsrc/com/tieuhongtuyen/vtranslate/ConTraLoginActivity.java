@@ -33,21 +33,21 @@ public final class ConTraLoginActivity extends Activity {
   String token=getSharedPreferences(PREFS,0).getString("idToken","");
   String refreshToken=getSharedPreferences(PREFS,0).getString("refreshToken","");
   registerUpdateDownloadReceiver();
-  new Thread(this::checkRemoteUpdates).start();
   if(!token.isEmpty()||!refreshToken.isEmpty()) new Thread(()->restoreSession(token,refreshToken)).start(); else showLogin();
  }
 
  private static final String UPDATE_MANIFEST="https://raw.githubusercontent.com/chinhly212/Contra_moi/ui-recovery-inspect/contra-update.json";
- private void checkRemoteUpdates(){
+ private String pendingUpdateUrl="",pendingUpdateVersion="",pendingUpdateNotes="";
+ private boolean checkRemoteUpdatesBlocking(){
   HttpURLConnection c=null;
   try{
    c=(HttpURLConnection)new URL(UPDATE_MANIFEST).openConnection();
    c.setRequestMethod("GET");c.setConnectTimeout(8000);c.setReadTimeout(8000);c.setRequestProperty("Cache-Control","no-cache");
-   int code=c.getResponseCode();if(code<200||code>=300)return;
+   int code=c.getResponseCode();if(code<200||code>=300)return false;
    ByteArrayOutputStream out=new ByteArrayOutputStream();
    try(InputStream in=c.getInputStream()){byte[] b=new byte[2048];int n;while((n=in.read(b))!=-1)out.write(b,0,n);}
    JSONObject manifest=new JSONObject(out.toString("UTF-8"));
-   if(!"com.tieuhongtuyen.vtranslate".equals(manifest.optString("appId")))return;
+   if(!"com.tieuhongtuyen.vtranslate".equals(manifest.optString("appId")))return false;
    JSONObject values=manifest.optJSONObject("remoteValues");
    getSharedPreferences(PREFS,0).edit().putString("remoteConfig",values==null?"{}":values.toString()).putLong("remoteConfigFetchedAt",System.currentTimeMillis()).commit();
    int latest=manifest.optInt("versionCode",0), installed;
@@ -55,15 +55,13 @@ public final class ConTraLoginActivity extends Activity {
    else installed=getPackageManager().getPackageInfo(getPackageName(),0).versionCode;
    String apkUrl=manifest.optString("apkUrl","").trim();
    if(latest>installed&&!apkUrl.isEmpty()){
-    String version=manifest.optString("versionName",String.valueOf(latest));
-    String notes=manifest.optString("releaseNotes","Có phiên bản ConTra mới.");
-    runOnUiThread(()->{
-     if(isFinishing()||isDestroyed())return;
-     new AlertDialog.Builder(this).setTitle("Có bản cập nhật ConTra "+version).setMessage(notes+"\n\nBạn có muốn tải và cài đặt bản cập nhật không?")
-      .setNegativeButton("Để sau",null).setPositiveButton("Cập nhật",(d,w)->downloadUpdate(apkUrl,version)).show();
-    });
+    pendingUpdateVersion=manifest.optString("versionName",String.valueOf(latest));
+    pendingUpdateNotes=manifest.optString("releaseNotes","Có phiên bản ConTra mới.");
+    pendingUpdateUrl=apkUrl;
+    return true;
    }
   }catch(Exception ignored){}finally{if(c!=null)c.disconnect();}
+  return false;
  }
  private void downloadUpdate(String url,String version){
   try{
@@ -235,5 +233,18 @@ public final class ConTraLoginActivity extends Activity {
    if(latest==null||!device.equals(latest.optString("deviceId")))throw new IOException("Không thể liên kết thiết bị. Hãy kiểm tra quy tắc Firebase Realtime Database.");
   }
  }
- private void openApp(){android.content.Intent i=new android.content.Intent();i.setClassName(getPackageName(),"com.tieuhongtuyen.vtranslate.MainActivity");i.addFlags(0x10008000);startActivity(i);finish();}
+ private void openApp(){
+  new Thread(()->{
+   boolean hasUpdate=checkRemoteUpdatesBlocking();
+   runOnUiThread(()->{
+    if(hasUpdate&&!isFinishing()&&!isDestroyed()){
+     new AlertDialog.Builder(this).setTitle("Có bản cập nhật ConTra "+pendingUpdateVersion)
+      .setMessage(pendingUpdateNotes+"\\n\\nBạn có muốn tải và cài đặt bản cập nhật không?")
+      .setNegativeButton("Để sau",(d,w)->openAppNow())
+      .setPositiveButton("Cập nhật",(d,w)->downloadUpdate(pendingUpdateUrl,pendingUpdateVersion)).show();
+    }else openAppNow();
+   });
+  }).start();
+ }
+ private void openAppNow(){android.content.Intent i=new android.content.Intent();i.setClassName(getPackageName(),"com.tieuhongtuyen.vtranslate.MainActivity");i.addFlags(0x10008000);startActivity(i);finish();}
 }
