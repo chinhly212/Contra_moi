@@ -503,77 +503,8 @@
     move-result v28
 
     .line 207
-    iget-object v2, v4, Lcom/tieuhongtuyen/vtranslate/MainActivity;->L:Landroidx/lifecycle/u0;
+    const-string v29, "https://www.tiktok.com/@tyty_99_4"
 
-    .line 208
-    .line 209
-    invoke-virtual {v2}, Landroidx/lifecycle/u0;->getValue()Ljava/lang/Object;
-
-    .line 210
-    .line 211
-    .line 212
-    move-result-object v2
-
-    .line 213
-    check-cast v2, Lw8/m;
-
-    .line 214
-    .line 215
-    iget-object v2, v2, Lw8/m;->d:Ld9/k;
-
-    .line 216
-    .line 217
-    iget-object v2, v2, Ld9/k;->i:Lcom/google/firebase/remoteconfig/FirebaseRemoteConfig;
-
-    .line 218
-    .line 219
-    const-string v3, "tiktok_support_link"
-
-    .line 220
-    .line 221
-    invoke-virtual {v2, v3}, Lcom/google/firebase/remoteconfig/FirebaseRemoteConfig;->getString(Ljava/lang/String;)Ljava/lang/String;
-
-    .line 222
-    .line 223
-    .line 224
-    move-result-object v2
-
-    .line 225
-    const-string v3, "getString(...)"
-
-    .line 226
-    .line 227
-    invoke-static {v2, v3}, Lkotlin/jvm/internal/q;->e(Ljava/lang/Object;Ljava/lang/String;)V
-
-    .line 228
-    .line 229
-    .line 230
-    invoke-virtual {v2}, Ljava/lang/String;->length()I
-
-    .line 231
-    .line 232
-    .line 233
-    move-result v3
-
-    .line 234
-    if-nez v3, :cond_5
-
-    .line 235
-    .line 236
-    sget-object v2, Lcom/tieuhongtuyen/vtranslate/core/security/string/ObfuscatedStrings;->INSTANCE:Lcom/tieuhongtuyen/vtranslate/core/security/string/ObfuscatedStrings;
-
-    .line 237
-    .line 238
-    invoke-virtual {v2}, Lcom/tieuhongtuyen/vtranslate/core/security/string/ObfuscatedStrings;->getTiktokSupportLink()Ljava/lang/String;
-
-    .line 239
-    .line 240
-    .line 241
-    move-result-object v2
-
-    .line 242
-    :cond_5
-    move-object/from16 v29, v2
 
     .line 243
     .line 244
