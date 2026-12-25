@@ -156,3 +156,15 @@ Dagger/Hilt-style `*_Factory` classes and compiler-generated coroutine continuat
 5. Treat `SubtitleForegroundService` as a separate high-risk migration after the manifest, superclass and all callers are mapped.
 
 No subtitle or TTS class has been replaced in the active APK build. This review documents migration boundaries only; it does not certify Kotlin compilation or runtime behavior.
+
+
+## First Kotlin source migration slice (2026-12-26)
+
+### ParsedNpyStream
+
+- Added the first recovered VieNeu source as Kotlin at `recovered/vTranslate/kotlinsrc/com/tieuhongtuyen/vtranslate/core/tts/vieneu/ParsedNpyStream.kt`.
+- It is represented as a Kotlin `data class` with `IntArray shape` and `FloatArray data`, matching the original JVM property accessors (`getShape()`, `getData()`) and component/copy methods.
+- The class keeps the primitive arrays by reference, matching the recovered constructor behavior; it does not defensively copy model buffers.
+- Added `recovered/vTranslate/kotlinsrc` to the isolated Kotlin validation source set. The existing login source path remains included.
+- This is a source migration only. It has not been wired into the APK build or device-tested. The old recovered Java source remains untouched as the APK baseline.
+- Next compatibility check: compile this source with the isolated workflow, then port `VieNeuVoice` and compare public JVM signatures before touching the NPY parser or model manager.
