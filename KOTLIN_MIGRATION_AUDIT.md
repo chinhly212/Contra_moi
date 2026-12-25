@@ -278,3 +278,15 @@ No subtitle or TTS class has been replaced in the active APK build. This review 
 - The isolated Kotlin validator now compiles the Kotlin manager instead of a placeholder manager stub and includes kotlinx-coroutines-core.
 - The recovered Java manager and generated Dagger factory remain unchanged. No APK call site has been switched to Kotlin. Runtime download/import tests, real model ZIP verification, Java-call-site/JVM ABI compatibility checks, and a complete Android APK build remain outstanding.
 - This migration must not be treated as production-wired until those checks pass.
+
+
+## VieNeuPhonemizer source review (2026-12-26)
+
+- Inspected the complete recovered Java source and Kotlin metadata. The class is a two-argument injectable class: `Context` + `VieNeuModelManager`; public API is `ensureLoaded()` and `phonemize(String): String`.
+- It loads `vieneu_vi_g2p.json` from the model directory first, falling back to the same-named asset. It separately loads `kokoro/cmudict_ipa.dict` from assets. The English dictionary parser uppercases keys and retains the first pronunciation token.
+- The source embeds 130 common English/Vietnamese chat and platform terms with IPA values. Those entries must be copied exactly; do not regenerate or normalize IPA strings.
+- Processing order is significant: normalize with `VieNeuNormalizer`, apply punctuation normalization, tokenize with the regex `(\\p{L}+|\\p{N}+|[^\\s\\p{L}\\p{N}]+)`, then resolve uppercase AI / lowercase ai and single-letter special cases, common dictionary, Vietnamese G2P dictionary, English IPA dictionary, and finally the fallback grapheme-to-phoneme mapper.
+- Punctuation behavior depends on the number of alphanumeric tokens: at least five tokens generally force a final period unless already ending in !, ., or ?; shorter text strips trailing punctuation and appends a period. The exact terminal punctuation behavior in the final IPA output is separately applied.
+- JADX output contains suspicious Media3 constant references in the fallback mapper (e.g. constants whose field names do not describe IPA symbols), and duplicated switch blocks. These must be resolved against the actual constant values / DEX before porting; blindly translating those field names to guessed phonemes risks corrupting pronunciation.
+- No Kotlin replacement was created for this class in this step. Keep the Java class active until the fallback mapping and exact 130-entry dictionary are independently verified.
+- Corrected `VieNeuModelManager.kt` suspend API signatures to return `String` (rather than `Result<String>`) so they match the recovered Kotlin API's suspend return type and preserve exception propagation. Java source remains unchanged and Kotlin manager remains unwired. This change requires CI confirmation and JVM signature/call-site review.
