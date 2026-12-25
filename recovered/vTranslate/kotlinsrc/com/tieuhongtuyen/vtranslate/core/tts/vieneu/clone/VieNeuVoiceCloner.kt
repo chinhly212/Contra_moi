@@ -90,11 +90,15 @@ class VieNeuVoiceCloner(
                 stereo.right
             )
 
+            val sourceName = queryFileName(audioUri)
+            val inferredName = sourceName
+                ?.substringBeforeLast('.', sourceName)
+                ?.takeIf { it.isNotBlank() }
+                ?: "Mẫu"
             val name = customName
                 ?.trim()
                 ?.takeIf { it.isNotEmpty() }
-                ?: (queryFileName(audioUri)?.substringBeforeLast('.', queryFileName(audioUri) ?: "")
-                    ?.takeIf { it.isNotBlank() } ?: "Mẫu").take(MAX_VOICE_NAME_LENGTH)
+                ?: inferredName.take(MAX_VOICE_NAME_LENGTH)
 
             val voice = voiceCatalog.saveClonedVoice(name, speakerEmbedding, referenceCodes)
             Log.d(
