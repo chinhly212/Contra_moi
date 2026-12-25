@@ -1,0 +1,46 @@
+name: Validate ConTra Kotlin source
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'recovered/vTranslate/authsrc/**/*.kt'
+      - 'kotlin-validation/**'
+      - '.github/workflows/validate-kotlin.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  compile-kotlin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout ConTra source
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install Android SDK platform
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools platforms;android-35
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+
+      - name: Compile first-party Kotlin sources
+        working-directory: kotlin-validation
+        run: gradle --no-daemon clean compileKotlin
+
+      - name: Confirm compiled login class
+        run: |
+          set -euo pipefail
+          test -s kotlin-validation/build/classes/kotlin/main/com/tieuhongtuyen/vtranslate/ConTraLoginActivity.class
+          echo "ConTraLoginActivity.kt compiled successfully against Android API 35."
