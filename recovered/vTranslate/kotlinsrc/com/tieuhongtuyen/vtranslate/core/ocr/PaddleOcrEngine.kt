@@ -58,7 +58,9 @@ class PaddleOcrEngine(
 
         val blocks = ArrayList<OcrBlock>()
         for (result in results) {
-            if (result.label.isEmpty() || result.prob < 0.5f) continue
+            // The JNI bridge returns a Java array; guard nullable slots before
+            // reading fields, matching the recovered Java implementation.
+            if (result == null || result.label.isEmpty() || result.prob < 0.5f) continue
 
             val left = minOf(result.x0, result.x1, result.x2, result.x3).toInt()
             val top = minOf(result.y0, result.y1, result.y2, result.y3).toInt()
