@@ -84,3 +84,28 @@ This class must not be rewritten as a conventional View-based Activity or have i
 ### Build validation status
 
 The isolated Kotlin validation workflow exists, but no successful run has yet been observed. It currently compiles the added ConTra login Kotlin source only; it does not compile or replace the recovered app shell. Do not treat this workflow as proof that the whole application has migrated or that an APK has been produced.
+
+## OCR feature dependency review (2026-12-26)
+
+### First-party OCR files found
+
+- `OcrBlock.java`: Kotlin data class carrying recognized text and an Android `Rect`.
+- `OcrResult.java`: Kotlin-originated mutable recognition result with four corner coordinates, label, and confidence.
+- `OcrEngine.java`: Kotlin interface with initialization, suspend recognition methods, result-to-block conversion, release/session reset, calibration and filter-ratio hooks.
+- `OcrUtils.java`: Kotlin singleton for block ordering/joining and filtering OCR noise, including CJK and Latin subtitle heuristics.
+- `ChineseTextNormalizer.java`: Kotlin singleton for Chinese OCR normalization, traditional/simplified conversion, confusable correction, CJK detection, edit distance and similarity.
+- `PaddleOcrNcnn.java`: JNI bridge that loads `paddleocrncnn`; its native method names and parameter/return signatures must remain binary-compatible.
+- `PaddleOcrEngine.java`: main Paddle OCR implementation; large implementation and native/model integration, requiring a separate behavior and call-site audit.
+- `C2349a.java`, `C2350b.java`, `C2351c.java`: tiny obfuscated compiler/support classes; do not treat these as independently designed feature classes until their references are mapped.
+
+### Migration implications
+
+1. OCR is not a standalone utility: the engine interface uses Android `Context`/`Bitmap`, coroutine suspension, and shared result models.
+2. Keep the existing Paddle native library, model assets, ABI packaging, and JNI method descriptors unchanged.
+3. Port the value models and pure text-processing utilities before the engine implementation, then compile and compare their public JVM signatures.
+4. Do not replace `OcrEngine` with a synchronous API; its two recognition methods are suspend functions in the Kotlin metadata.
+5. Preserve the current OCR filtering thresholds and Chinese normalization tables exactly. A stylistic rewrite is not acceptable for a language-only migration.
+
+### Next safe migration slice
+
+The lowest-risk OCR slice is the pair of model classes (`OcrBlock`, `OcrResult`) followed by `OcrUtils` and `ChineseTextNormalizer`. The engine interface and Paddle implementation should follow only after coroutine, native-library and call-site compatibility are verified. No OCR source has been replaced in the APK at this stage.
