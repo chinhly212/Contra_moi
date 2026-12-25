@@ -1,4 +1,6 @@
 package p315w8
 
-/** Compile-only interface shape for the recovered application component. */
-interface InterfaceC8652n
+import android.content.Context
+
+/** Compile-only constructor shape; real implementation is recovered Java. */
+class C8644f(context: Context) : InterfaceC8652n
