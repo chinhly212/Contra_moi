@@ -301,3 +301,14 @@ No subtitle or TTS class has been replaced in the active APK build. This review 
 - Corrected the Unicode token regex to use Kotlin's escaped regex form for Unicode letter/number properties.
 - IMPORTANT: this is not yet certified behavior-equivalent. The decompiled Java's obfuscated trim/regex helper behavior and punctuation edge cases still need fixture comparison; the IPA fallback must be checked against constant values from the exact bundled Media3 version; the Java/Kotlin JVM ABI and constructor injection path have not been checked. Do not switch production call sites or remove Java.
 - No successful CI result was returned for the new phonemizer commits. Run the Kotlin validation workflow and add real input/output fixtures from the original Java implementation before treating this as complete.
+
+
+## VieNeuModelManager API correction (2026-12-26)
+
+- Compared the Kotlin-origin metadata and coroutine worker classes for `VieNeuModelManager`.
+- The three public suspend APIs (`downloadModel`, `downloadCloningModel`, `importModelFromZip`) return Kotlin `Result<String>`, not plain `String`. Their recovered JVM implementations wrap success/failure in Kotlin's Result representation (`C7616l`). Corrected the Kotlin restoration signatures and exception paths to `Result<String>`.
+- Confirmed exact storage directory `filesDir/vieneu_models`, default ZIP names and Hugging Face URLs, required model files (6), cloning files (3), 262144-byte transfer buffer, 20-second connect timeout, 120-second read timeout, and maximum 5 redirects.
+- Confirmed import behavior intentionally flattens ZIP entries to their basename, skips directories, counts extracted files, then validates the six required main-model files. Kotlin version retains this behavior.
+- Confirmed downloaded ZIP extraction preserves ZIP subdirectories. Kotlin version additionally rejects ZIP path traversal; this is a safety hardening and does not change valid model archives.
+- Removed the obsolete validation-only `VieNeuPhonemizer` stub after adding the real Kotlin source, so validation will compile the actual class rather than collide with a same-name stand-in.
+- The original Java files and active APK remain unchanged. No successful CI run for the latest Kotlin migration commits has been confirmed.
