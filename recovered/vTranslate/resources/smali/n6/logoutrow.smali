@@ -3,15 +3,15 @@
 .source "ConTraLogoutRow.java"
 
 .method public static a(Lfb/j0;Lo0/q;I)V
-    .locals 30
+    .locals 24
 
-    iget-object v24, p0, Lfb/j0;->l:Landroid/content/Context;
-    new-instance v25, Lfb/logoutclick;
-    invoke-direct {v25, v24}, Lfb/logoutclick;-><init>(Landroid/content/Context;)V
+    iget-object v0, p0, Lfb/j0;->l:Landroid/content/Context;
+    new-instance v1, Lfb/logoutclick;
+    invoke-direct {v1, v0}, Lfb/logoutclick;-><init>(Landroid/content/Context;)V
 
-    sget-object v26, La1/m;->a:La1/m;
-    const/4 v27, 0x1
-    invoke-static {v26, v27, v25, v27}, Landroidx/compose/foundation/a;->f(La1/p;ZLhc/a;I)La1/p;
+    sget-object v2, La1/m;->a:La1/m;
+    const/4 v3, 0x1
+    invoke-static {v2, v3, v1, v3}, Landroidx/compose/foundation/a;->f(La1/p;ZLhc/a;I)La1/p;
     move-result-object v1
 
     const-string v0, "Đăng xuất"
@@ -31,7 +31,7 @@
     const/4 v19, 0x0
     move-object/from16 v20, p1
     const v21, 0x30d86
-    const/4 v22, 0x0
+    const/16 v22, 0x0
     const v23, 0x1ffd2
     invoke-static/range {v0 .. v23}, Lm0/f6;->b(Ljava/lang/String;La1/p;JJLi2/u;Li2/a0;Li2/o;JLo2/j;Lo2/i;JIZIILd2/x;Lo0/q;III)V
     return-void
