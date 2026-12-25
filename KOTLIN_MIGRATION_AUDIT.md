@@ -351,3 +351,9 @@ No subtitle or TTS class has been replaced in the active APK build. This review 
 - Added `PaddleOcrNcnn.kt` with the same constructor-time `System.loadLibrary("paddleocrncnn")` attempt and the same `UnsatisfiedLinkError` handling.
 - Preserved the native method names and argument order exactly: `Init(AssetManager, Class, boolean): boolean` and `Detect(Bitmap, boolean, float, float, float, int): OcrResult[]?`. This is essential because JNI resolves native entry points by class/method/signature.
 - No native `.so`, model assets, ABI filters, or PaddleOCR engine call sites were changed. Java bridge remains active pending JVM descriptor inspection, CI compilation and device OCR testing.
+## ChineseTextNormalizer and OcrUtils Kotlin restoration (2026-12-26)
+
+- Added `ChineseTextNormalizer.kt`: copied the full 28 paired-character blocks used by the original lazy traditional-to-simplified map, preserved the OCR-confusable correction regexes and replacement sequence, CJK character ranges, Levenshtein distance, and CJK-core similarity return rules.
+- Added `OcrUtils.kt`: restored all source character/title tables, Latin-noise and single-CJK-noise filters, mixed numeric/CJK unit detection, pronoun/title detection, subtitle validity thresholds (400 ms / 600 ms), and geometry-based sort/join behavior.
+- Kotlin methods use `Pair<List<OcrBlock>, List<OcrBlock>>` for the original two-list return object shape. No Java call sites have been switched yet; JVM descriptor compatibility still needs explicit verification before integration.
+- These OCR ports are source-only. The original Java implementations remain active. CI/device parity tests are still required, especially Chinese confusable replacement fixtures, subtitle boundary cases, OCR block sort order and filter thresholds.
