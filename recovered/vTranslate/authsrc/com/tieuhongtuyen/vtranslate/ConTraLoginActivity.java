@@ -22,6 +22,8 @@ import java.nio.charset.StandardCharsets;
 
 public final class ConTraLoginActivity extends Activity {
  private static final String PREFS="contra_auth", BASE="https://identitytoolkit.googleapis.com/v1/";
+ private static final String SUPABASE_URL="https://sfibzrpvfbvscbghbnjv.supabase.co";
+ private static final String SUPABASE_KEY="sb_publishable_Bsm_P8Cs6Nt32ajDPImNZw_lFOyd2dS";
  private EditText email,password; private TextView status; private String key, databaseUrl;
  private BroadcastReceiver updateDownloadReceiver;
  @Override public void onCreate(Bundle b){
@@ -39,7 +41,7 @@ public final class ConTraLoginActivity extends Activity {
  // Called by the existing Settings screen after the user confirms sign-out.
  public static void logout(Context context){
   context.getSharedPreferences(PREFS,0).edit()
-   .remove("idToken").remove("refreshToken").remove("uid").commit();
+   .remove("idToken").remove("refreshToken").remove("uid").remove("supabaseAccessToken").remove("supabaseRefreshToken").remove("supabaseUserId").commit();
   Intent intent=new Intent(context,ConTraLoginActivity.class);
   intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK);
   context.startActivity(intent);
@@ -207,14 +209,84 @@ public final class ConTraLoginActivity extends Activity {
   String e=email.getText().toString().trim(),p=password.getText().toString();
   if(e.isEmpty()||p.length()<6){status.setText("Nhập email hợp lệ và mật khẩu từ 6 ký tự.");return;}
   if(key.isEmpty()){status.setText("Thiếu cấu hình Firebase.");return;}
-  status.setText("Đang kết nối...");
+  status.setText("Đang xác thực tài khoản...");
   new Thread(()->{try{
    JSONObject data=new JSONObject().put("email",e).put("password",p).put("returnSecureToken",true);
-   JSONObject r=post(create?"accounts:signUp":"accounts:signInWithPassword",data);
-   claimDevice(r.getString("localId"),r.getString("idToken"));
-   saveSession(r,e,create?"Đăng ký":"Đăng nhập");
-   runOnUiThread(this::openApp);
-  }catch(Exception ex){String m=ex.getMessage()==null?"Không thể kết nối Firebase.":ex.getMessage();runOnUiThread(()->status.setText(m));}}).start();
+   // Firebase remains the device-lock identity during the Supabase migration.
+   JSONObject firebase=post(create?"accounts:signUp":"accounts:signInWithPassword",data);
+   claimDevice(firebase.getString("localId"),firebase.getString("idToken"));
+   JSONObject supabase=authenticateSupabase(e,p,create);
+   saveSession(firebase,e,create?"Đăng ký":"Đăng nhập");
+   saveSupa // Restore both identity sessions. Firebase remains responsible for the existing one-device lock.
+ private void restoreSession(String token,String refreshToken){
+  try{
+   boolean firebaseValid=false;
+   if(!refreshToken.isEmpty()){
+    try{
+     JSONObject r=refresh(refreshToken);
+     String newToken=r.getString("id_token");
+     String uid=r.optString("user_id",getSharedPreferences(PREFS,0).getString("uid",""));
+     String savedEmail=getSharedPreferences(PREFS,0).getString("email","");
+     if(uid.isEmpty()){
+      JSONObject lookup=post("accounts:lookup",new JSONObject().put("idToken",newToken));
+      if(lookup.optJSONArray("users")==null||lookup.getJSONArray("users").length()==0)throw new IOException("Không xác định được tài khoản Firebase.");
+      JSONObject user=lookup.getJSONArray("users").getJSONObject(0);
+      uid=user.getString("localId");savedEmail=user.optString("email",savedEmail);
+     }
+     getSharedPreferences(PREFS,0).edit().putString("idToken",newToken).putString("refreshToken",r.optString("refresh_token",refreshToken)).putString("uid",uid).putString("email",savedEmail).commit();
+     firebaseValid=true;
+    }catch(Exception ignored){}
+   }
+   if(!firebaseValid&&!token.isEmpty()){
+    JSONObject lookup=post("accounts:lookup",new JSONObject().put("idToken",token));
+    if(lookup.optJSONArray("users")!=null&&lookup.getJSONArray("users").length()>0){
+     JSONObject user=lookup.getJSONArray("users").getJSONObject(0);
+     String uid=user.getString("localId"),savedEmail=user.optString("email",getSharedPreferences(PREFS,0).getString("email",""));
+     getSharedPreferences(PREFS,0).edit().putString("uid",uid).putString("email",savedEmail).commit();
+     firebaseValid=true;
+    }
+   }
+   if(firebaseValid){
+    restoreSupabaseSession();
+    String savedEmail=getSharedPreferences(PREFS,0).getString("email","");
+    appendHistory("Khôi phục phiên",savedEmail);
+    runOnUiThread(this::openApp);return;
+   }
+  }catch(Exception ignored){}
+  runOnUiThread(()->{showLogin();status.setText("Phiên đăng nhập cần được xác minh lại. Vui lòng đăng nhập lại.");});
+ }
+();
+  if(input!=null){byte[] buffer=new byte[4096];int count;while((count=input.read(buffer))!=-1)output.write(buffer,0,count);input.close();}
+  connection.disconnect();
+  JSONObject response=new JSONObject(output.toString("UTF-8"));
+  if(code<200||code>=300){
+   String error=response.optString("msg",response.optString("message",response.optString("error_description",response.optString("error",""))));
+   if(error.isEmpty())error="HTTP "+code;
+   throw new IOException("Supabase: "+error);
+  }
+  if(!response.has("access_token")){
+   throw new IOException("Supabase chưa cấp phiên đăng nhập. Hãy kiểm tra cài đặt xác nhận email trong Supabase Auth.");
+  }
+  return response;
+ }
+ private void saveSupabaseSession(JSONObject response)throws Exception{
+  JSONObject user=response.optJSONObject("user");
+  if(user==null)throw new IOException("Supabase không trả về thông tin người dùng.");
+  String access=response.optString("access_token","");
+  String refresh=response.optString("refresh_token","");
+  String userId=user.optString("id","");
+  if(access.isEmpty()||refresh.isEmpty()||userId.isEmpty())throw new IOException("Phiên Supabase không đầy đủ.");
+  getSharedPreferences(PREFS,0).edit()
+   .putString("supabaseAccessToken",access)
+   .putString("supabaseRefreshToken",refresh)
+   .putString("supabaseUserId",userId)
+   .commit();
+ }
+ private void restoreSupabaseSession()throws Exception{
+  String refreshToken=getSharedPreferences(PREFS,0).getString("supabaseRefreshToken","");
+  if(refreshToken.isEmpty())throw new IOException("Cần đăng nhập lại một lần để liên kết tài khoản Supabase.");
+  JSONObject response=supabaseRequest("token?grant_type=refresh_token",new JSONObject().put("refresh_token",refreshToken));
+  saveSupabaseSession(response);
  }
  // A persisted Firebase refresh token proves an existing session; do not reclaim the one-device lock on every app launch.
  private void restoreSession(String token,String refreshToken){
