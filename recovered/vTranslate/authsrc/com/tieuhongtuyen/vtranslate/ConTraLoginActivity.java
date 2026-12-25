@@ -22,17 +22,14 @@ public final class ConTraLoginActivity extends Activity {
   int id=getResources().getIdentifier("google_api_key","string",getPackageName()); key=id==0?"":getString(id);
   int dbid=getResources().getIdentifier("firebase_database_url","string",getPackageName()); databaseUrl=dbid==0?"":getString(dbid);
   String token=getSharedPreferences(PREFS,0).getString("idToken","");
-  if(!token.isEmpty()) new Thread(()->{
-   try{JSONObject r=post("accounts:lookup",new JSONObject().put("idToken",token)); if(r.optJSONArray("users")!=null&&r.getJSONArray("users").length()>0){String uid=r.getJSONArray("users").getJSONObject(0).getString("localId");claimDevice(uid,token);runOnUiThread(this::openApp);return;}}catch(Exception ignored){}
-   try{String refresh=getSharedPreferences(PREFS,0).getString("refreshToken","");if(!refresh.isEmpty()){JSONObject r=refresh(refresh);getSharedPreferences(PREFS,0).edit().putString("idToken",r.getString("id_token")).putString("refreshToken",r.optString("refresh_token",refresh)).apply();String uid=getSharedPreferences(PREFS,0).getString("uid","");claimDevice(uid,r.getString("id_token"));runOnUiThread(this::openApp);return;}}catch(Exception ignored){}
-   getSharedPreferences(PREFS,0).edit().clear().apply();runOnUiThread(this::showLogin);
-  }).start(); else showLogin();
+  String refreshToken=getSharedPreferences(PREFS,0).getString("refreshToken","");
+  if(!token.isEmpty()||!refreshToken.isEmpty()) new Thread(()->restoreSession(token,refreshToken)).start(); else showLogin();
  }
  private void showLogin(){
   LinearLayout root=new LinearLayout(this); root.setOrientation(1); root.setPadding(40,56,40,28); root.setBackgroundColor(Color.rgb(250,250,250));
   TextView title=new TextView(this); title.setText("ConTra"); title.setTextSize(30); title.setTextColor(Color.rgb(24,24,27)); title.setGravity(Gravity.CENTER);
   TextView sub=new TextView(this); sub.setText("Đăng nhập hoặc tạo tài khoản"); sub.setGravity(Gravity.CENTER); sub.setTextColor(Color.GRAY);
-  email=new EditText(this); email.setSingleLine(true); email.setHint("Địa chỉ email"); email.setInputType(33);
+  email=new EditText(this); email.setSingleLine(true); email.setHint("Địa chỉ email"); email.setInputType(33); email.setText(getSharedPreferences(PREFS,0).getString("email",""));
   password=new EditText(this); password.setSingleLine(true); password.setHint("Mật khẩu (ít nhất 6 ký tự)"); password.setInputType(129);
   status=new TextView(this); status.setTextColor(Color.rgb(180,35,35)); status.setPadding(0,10,0,10);
   Button login=new Button(this); login.setText("Đăng nhập"); login.setOnClickListener(v->submit(false));
@@ -48,9 +45,61 @@ public final class ConTraLoginActivity extends Activity {
    JSONObject data=new JSONObject().put("email",e).put("password",p).put("returnSecureToken",true);
    JSONObject r=post(create?"accounts:signUp":"accounts:signInWithPassword",data);
    claimDevice(r.getString("localId"),r.getString("idToken"));
-   getSharedPreferences(PREFS,0).edit().putString("idToken",r.getString("idToken")).putString("refreshToken",r.optString("refreshToken","")).putString("uid",r.getString("localId")).putString("email",e).apply();
+   saveSession(r,e,create?"Đăng ký":"Đăng nhập");
    runOnUiThread(this::openApp);
   }catch(Exception ex){String m=ex.getMessage()==null?"Không thể kết nối Firebase.":ex.getMessage();runOnUiThread(()->status.setText(m));}}).start();
+ }
+ private void restoreSession(String token,String refreshToken){
+  try{
+   if(!refreshToken.isEmpty()){
+    try{
+     JSONObject r=refresh(refreshToken);
+     String newToken=r.getString("id_token");
+     String uid=r.optString("user_id",getSharedPreferences(PREFS,0).getString("uid",""));
+     String savedEmail=getSharedPreferences(PREFS,0).getString("email","");
+     if(uid.isEmpty()){
+      JSONObject lookup=post("accounts:lookup",new JSONObject().put("idToken",newToken));
+      if(lookup.optJSONArray("users")==null||lookup.getJSONArray("users").length()==0)throw new IOException("Không xác định được tài khoản.");
+      JSONObject user=lookup.getJSONArray("users").getJSONObject(0);
+      uid=user.getString("localId"); savedEmail=user.optString("email",savedEmail);
+     }
+     getSharedPreferences(PREFS,0).edit().putString("idToken",newToken).putString("refreshToken",r.optString("refresh_token",refreshToken)).putString("uid",uid).putString("email",savedEmail).commit();
+     appendHistory("Khôi phục phiên",savedEmail);
+     runOnUiThread(this::openApp);return;
+    }catch(Exception refreshError){ if(token.isEmpty())throw refreshError; }
+   }
+   if(!token.isEmpty()){
+    JSONObject lookup=post("accounts:lookup",new JSONObject().put("idToken",token));
+    if(lookup.optJSONArray("users")!=null&&lookup.getJSONArray("users").length()>0){
+     JSONObject user=lookup.getJSONArray("users").getJSONObject(0);
+     String uid=user.getString("localId"), savedEmail=user.optString("email",getSharedPreferences(PREFS,0).getString("email",""));
+     getSharedPreferences(PREFS,0).edit().putString("uid",uid).putString("email",savedEmail).commit();
+     appendHistory("Khôi phục phiên",savedEmail);
+     runOnUiThread(this::openApp);return;
+    }
+   }
+  }catch(Exception ignored){}
+  // Không xóa lịch sử hoặc email khi token tạm thời không xác minh được.
+  runOnUiThread(()->{showLogin();status.setText("Không thể khôi phục phiên. Kiểm tra kết nối hoặc đăng nhập lại.");});
+ }
+ private void saveSession(JSONObject r,String emailAddress,String action)throws Exception{
+  getSharedPreferences(PREFS,0).edit()
+   .putString("idToken",r.getString("idToken"))
+   .putString("refreshToken",r.optString("refreshToken",""))
+   .putString("uid",r.getString("localId"))
+   .putString("email",emailAddress)
+   .commit();
+  appendHistory(action,emailAddress);
+ }
+ private void appendHistory(String action,String emailAddress){
+  try{
+   android.content.SharedPreferences prefs=getSharedPreferences(PREFS,0);
+   org.json.JSONArray history=new org.json.JSONArray(prefs.getString("loginHistory","[]"));
+   org.json.JSONArray updated=new org.json.JSONArray();
+   updated.put(new JSONObject().put("action",action).put("email",emailAddress).put("time",System.currentTimeMillis()));
+   for(int i=0;i<history.length()&&i<49;i++)updated.put(history.getJSONObject(i));
+   prefs.edit().putString("loginHistory",updated.toString()).putLong("lastLoginAt",System.currentTimeMillis()).putString("lastLoginAction",action).commit();
+  }catch(Exception ignored){}
  }
  private JSONObject post(String endpoint,JSONObject data)throws Exception{
   HttpURLConnection c=(HttpURLConnection)new URL(BASE+endpoint+"?key="+key).openConnection();
