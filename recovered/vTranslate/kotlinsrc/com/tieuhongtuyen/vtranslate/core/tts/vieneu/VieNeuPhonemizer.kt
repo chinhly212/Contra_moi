@@ -53,7 +53,7 @@ class VieNeuPhonemizer(
             }
 
             try {
-                context.assets.open(ENG_DICT_PATH).bufferedReader(Charsets.UTF_8, 8192).useLines { lines ->
+                context.assets.open(ENG_DICT_PATH).bufferedReader(Charsets.UTF_8).useLines { lines ->
                     lines.forEach { line ->
                         val parts = line.split('\t', limit = 2)
                         if (parts.size == 2) {
