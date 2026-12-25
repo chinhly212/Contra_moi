@@ -36,6 +36,15 @@ public final class ConTraLoginActivity extends Activity {
   if(!token.isEmpty()||!refreshToken.isEmpty()) new Thread(()->restoreSession(token,refreshToken)).start(); else showLogin();
  }
 
+ // Called by the existing Settings screen after the user confirms sign-out.
+ public static void logout(Context context){
+  context.getSharedPreferences(PREFS,0).edit()
+   .remove("idToken").remove("refreshToken").remove("uid").commit();
+  Intent intent=new Intent(context,ConTraLoginActivity.class);
+  intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK);
+  context.startActivity(intent);
+ }
+
  private static final String UPDATE_MANIFEST="https://raw.githubusercontent.com/chinhly212/Contra_moi/ui-recovery-inspect/contra-update.json";
  private String pendingUpdateUrl="",pendingUpdateVersion="",pendingUpdateNotes="",pendingAnnouncement="";
  private boolean pendingMaintenance=false;
