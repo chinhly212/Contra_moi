@@ -201,7 +201,6 @@ class VieNeuTokenizer(
         return pairs
     }
 
-    @JvmOverloads
     fun buildRows(
         tokenIds: LongArray,
         refCodes: Array<LongArray>?,
