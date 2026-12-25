@@ -207,7 +207,7 @@ public final class ConTraLoginActivity extends Activity {
   String e=email.getText().toString().trim(),p=password.getText().toString();
   if(e.isEmpty()||p.length()<6){status.setText("Nhập email hợp lệ và mật khẩu từ 6 ký tự.");return;}
   if(key.isEmpty()){status.setText("Thiếu cấu hình Firebase.");return;}
-  status.setText("Đang xác thực Supabase...");
+  status.setText("Đang xác thực tài khoản...");
   new Thread(()->{try{
    // Email/password authentication is handled by Firebase only.
    // No email-verification link or OTP is required. Device binding is checked after authentication.
@@ -239,7 +239,7 @@ public final class ConTraLoginActivity extends Activity {
    throw loginError;
   }
  }
- // Restore both identity sessions. Firebase remains responsible for the existing one-device lock.
+ // Restore the Firebase session and re-check the existing one-device lock.
  private void restoreSession(String token,String refreshToken){
   try{
    boolean firebaseValid=false;
