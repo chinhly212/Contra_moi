@@ -36,31 +36,39 @@ class VieNeuModelManager(private val context: Context) {
     suspend fun downloadModel(
         downloadUrl: String = DEFAULT_DOWNLOAD_URL,
         onProgress: (Float) -> Unit = {}
-    ): String = withContext(Dispatchers.IO) {
-        downloadAndExtract(
-            downloadUrl = downloadUrl,
-            temporaryName = ZIP_FILE_NAME + ".tmp",
-            progress = onProgress,
-            label = "mô hình VieNeu-TTS"
-        )
+    ): Result<String> = withContext(Dispatchers.IO) {
+        try {
+            Result.success(downloadAndExtract(
+                downloadUrl = downloadUrl,
+                temporaryName = ZIP_FILE_NAME + ".tmp",
+                progress = onProgress,
+                label = "gói mô hình VieNeu-TTS"
+            ))
+        } catch (error: Exception) {
+            Result.failure(error)
+        }
     }
 
     suspend fun downloadCloningModel(
         downloadUrl: String = CLONING_DOWNLOAD_URL,
         onProgress: (Float) -> Unit = {}
-    ): String = withContext(Dispatchers.IO) {
-        downloadAndExtract(
-            downloadUrl = downloadUrl,
-            temporaryName = CLONING_ZIP_FILE_NAME + ".tmp",
-            progress = onProgress,
-            label = "gói Voice Cloning"
-        )
+    ): Result<String> = withContext(Dispatchers.IO) {
+        try {
+            Result.success(downloadAndExtract(
+                downloadUrl = downloadUrl,
+                temporaryName = CLONING_ZIP_FILE_NAME + ".tmp",
+                progress = onProgress,
+                label = "gói Voice Cloning"
+            ))
+        } catch (error: Exception) {
+            Result.failure(error)
+        }
     }
 
     suspend fun importModelFromZip(
         uri: Uri,
         onProgress: (Float) -> Unit = {}
-    ): String = withContext(Dispatchers.IO) {
+    ): Result<String> = withContext(Dispatchers.IO) {
         try {
             Log.d(TAG, "Bắt đầu nhập mô hình VieNeu-TTS từ Uri: $uri")
             val input = context.contentResolver.openInputStream(uri)
@@ -101,10 +109,10 @@ class VieNeuModelManager(private val context: Context) {
 
             onProgress(1.0f)
             Log.d(TAG, "Nhập mô hình VieNeu-TTS từ zip thành công! Đã giải nén $extracted file.")
-            modelsDir.absolutePath
+            Result.success(modelsDir.absolutePath)
         } catch (error: Exception) {
             Log.e(TAG, "Lỗi khi giải nén tệp zip: ${error.message}", error)
-            throw error
+            Result.failure(error)
         }
     }
 
