@@ -168,3 +168,16 @@ No subtitle or TTS class has been replaced in the active APK build. This review 
 - Added `recovered/vTranslate/kotlinsrc` to the isolated Kotlin validation source set. The existing login source path remains included.
 - This is a source migration only. It has not been wired into the APK build or device-tested. The old recovered Java source remains untouched as the APK baseline.
 - Next compatibility check: compile this source with the isolated workflow, then port `VieNeuVoice` and compare public JVM signatures before touching the NPY parser or model manager.
+
+
+## Second Kotlin source migration slice (2026-12-26)
+
+### VieNeuVoice
+
+- Added `recovered/vTranslate/kotlinsrc/com/tieuhongtuyen/vtranslate/core/tts/vieneu/VieNeuVoice.kt` as a Kotlin data class.
+- Preserved constructor/property JVM types and order: six non-null strings, nullable `float[] speakerEmb`, nullable `long[][] refCodes`.
+- Preserved the recovered identity semantics: `equals` and `hashCode` use only `id`, not all metadata/tensor arrays. This is important because voice catalog membership and selection may depend on identity.
+- Preserved the display-name rules for cloned voices, news, storytelling, reading, default style and blank-region fallback.
+- Arrays are retained by reference; no defensive copies or tensor transformations are introduced.
+- The Kotlin validation workflow now watches `recovered/vTranslate/kotlinsrc/**/*.kt` in addition to the login Kotlin source and validation project.
+- Source is not yet integrated into the APK. No successful CI compile or device test has been observed. The recovered Java remains untouched.
