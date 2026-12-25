@@ -45,6 +45,21 @@ public final class ConTraLoginActivity extends Activity {
   context.startActivity(intent);
  }
 
+
+ // Confirmation dialog used by the Settings tab before signing out.
+ public static void confirmLogout(Context context){
+  try{
+   new AlertDialog.Builder(context)
+    .setTitle("Đăng xuất tài khoản?")
+    .setMessage("Bạn có chắc chắn muốn đăng xuất khỏi ConTra không?")
+    .setNegativeButton("Hủy",null)
+    .setPositiveButton("Đăng xuất",(dialog,which)->logout(context))
+    .show();
+  }catch(RuntimeException error){
+   logout(context);
+  }
+ }
+
  private static final String UPDATE_MANIFEST="https://raw.githubusercontent.com/chinhly212/Contra_moi/ui-recovery-inspect/contra-update.json";
  private String pendingUpdateUrl="",pendingUpdateVersion="",pendingUpdateNotes="",pendingAnnouncement="";
  private boolean pendingMaintenance=false;
