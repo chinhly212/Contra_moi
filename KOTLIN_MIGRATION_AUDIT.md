@@ -419,3 +419,11 @@ No subtitle or TTS class has been replaced in the active APK build. This review 
 - Source inventory correction: the current recovered Java source tree does not contain a standalone `p113ha/C3563b0.java`, although BubbleService and C3576i reference `C3563b0`. Its implementation must be located in recovered Smali or another source path before conversion; do not fabricate it.
 - `AbstractC3566d` is the actual recovered abstract overlay-window lifecycle base. Its add/remove/update behavior, lifecycle owners, Compose host and coroutine scope must be mapped before porting.
 - `BubbleService` remains unchanged; MediaProjection and ImageReader lifecycle remain in the Java implementation.
+
+
+## Bubble overlay dependency recovery and validation fix — 2026-12-26
+
+- Located the missing `C3563b0` implementation in recovered Smali: `recovered/vTranslate/resources/smali/ha/b0.smali` is the obfuscated `ha.b0` class referenced by Java `p113ha.C3576i`. It has seven methods (`<init>`, `a` through `f`) and owns the floating bubble ImageView, WindowManager layout params, status indicator, temporary action panel, delayed callback and drag docking. The Java decompiler omitted this source file; it is not safe to write a replacement without preserving the full method behavior and exact callback/state types.
+- Confirmed the app's DI provider: `p195nb.C5979f` lazily constructs `p315w8.C8644f(new C2563b((Context) C8380b.f24471p, '\0'))`. The previous validation-only stand-in incorrectly attempted to instantiate `InterfaceC8652n` (an interface).
+- Corrected validation-only shapes for `C5979f`, `C8380b`, `C8644f`, and `C2563b` to match the recovered constructor/type relationships. These files exist only under `kotlin-validation`; they do not enter the APK.
+- The enum migration remains staged Kotlin source only; Java runtime classes and APK remain unchanged.
