@@ -66,7 +66,7 @@ public final class ConTraLoginActivity extends Activity {
      getSharedPreferences(PREFS,0).edit().putString("idToken",newToken).putString("refreshToken",r.optString("refresh_token",refreshToken)).putString("uid",uid).putString("email",savedEmail).commit();
      appendHistory("Khôi phục phiên",savedEmail);
      runOnUiThread(this::openApp);return;
-    }catch(Exception refreshError){ if(token.isEmpty())throw refreshError; }
+    }catch(Exception refreshError){ /* Fall back to the still-valid ID token when available. */ }
    }
    if(!token.isEmpty()){
     JSONObject lookup=post("accounts:lookup",new JSONObject().put("idToken",token));
