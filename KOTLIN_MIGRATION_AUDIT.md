@@ -312,3 +312,10 @@ No subtitle or TTS class has been replaced in the active APK build. This review 
 - Confirmed downloaded ZIP extraction preserves ZIP subdirectories. Kotlin version additionally rejects ZIP path traversal; this is a safety hardening and does not change valid model archives.
 - Removed the obsolete validation-only `VieNeuPhonemizer` stub after adding the real Kotlin source, so validation will compile the actual class rather than collide with a same-name stand-in.
 - The original Java files and active APK remain unchanged. No successful CI run for the latest Kotlin migration commits has been confirmed.
+
+
+### Follow-up fidelity corrections
+
+- Corrected the Vietnamese fallback mapping for `ơ` and `ư` after mapping the recovered character codes exactly: `ơ` (U+01A1) maps to `əː`; `ư` (U+01B0) maps to `y`.
+- Inspected the recovered string helper implementations used by the final punctuation branch. For short outputs ending in `!`, `?`, `,`, `;`, or `:`, the original trims trailing whitespace and appends a period; it does not remove the existing punctuation. Updated the Kotlin port accordingly.
+- Validation-only duplicate class stub for `VieNeuPhonemizer` was removed. CI still has not returned a run for these commits, so compilation remains unverified.
