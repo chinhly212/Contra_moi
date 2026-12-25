@@ -16,7 +16,7 @@ import java.util.regex.Pattern
 object NpyStreamReader {
     private const val PREFIX_SIZE = 10
     private const val DATA_BUFFER_SIZE = 32 * 1024
-    private val shapePattern = Pattern.compile("['\\\"]shape['\\\"]\\\\s*:\\\\s*\\\\(([^)]*)\\\\)")
+    private val shapePattern = Pattern.compile("""[\'"]shape[\'"]\s*:\s*\(([^)]*)\)""")
 
     @Throws(IOException::class)
     fun read(stream: InputStream): ParsedNpyStream {
