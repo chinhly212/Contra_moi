@@ -13,7 +13,7 @@ Branch: `ui-recovery-inspect`
 
 The repository tree contains 28,488 paths. The recovered JADX Java dump contains 9,723 Java files overall, but that is not the number of ConTra-owned files.
 
-Under `recovered/vTranslate/java/sources/com/tieuhongtuyen/vtranslate/` there are 42 application-package Java files (including generated/obfuscated output). There is one additional project-added Java file:
+Under `recovered/vTranslate/java/sources/com/tieuhongtuyen/vtranslate/` there are 43 application-package Java files (including generated/obfuscated output). There is one additional project-added Java file:
 `recovered/vTranslate/authsrc/com/tieuhongtuyen/vtranslate/ConTraLoginActivity.java`.
 
 The 9,723-file dump also contains AndroidX, Firebase, Google, Kotlin runtime, OkHttp, serialization, and other SDK/library sources. These are not ConTra application code and must not be mechanically rewritten into Kotlin. They should remain SDK/dependency artifacts.
