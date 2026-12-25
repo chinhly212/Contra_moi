@@ -209,3 +209,19 @@ No subtitle or TTS class has been replaced in the active APK build. This review 
 - The class is a substantial Kotlin-originated component with Android Context, model-manager and phonemizer dependencies; tokenizer JSON loading, BPE merges, byte-to-Unicode mapping, emotion token IDs, and 17-column code-row construction all need preservation.
 - JADX output for `encode(String)` contains explicitly marked duplicated/removed instructions and malformed decompilation fragments. Do not mechanically port that method from this Java rendering. Recover its Kotlin metadata/call sites and validate behavior before replacing it.
 - DI-generated `VieNeuTokenizer_Factory` is generated wiring, not a hand-maintained application feature; keep it intact until a full build system replaces the recovered DEX packaging.
+
+
+## Fifth Kotlin source migration slice (2026-12-26)
+
+### VieNeuTokenizer
+
+- Added `recovered/vTranslate/kotlinsrc/com/tieuhongtuyen/vtranslate/core/tts/vieneu/VieNeuTokenizer.kt`.
+- Restored the recovered constructor dependencies (`Context`, `VieNeuModelManager`, `VieNeuPhonemizer`), synchronized lazy tokenizer loading, model-file then asset fallback, vocabulary and BPE merge loading.
+- Reimplemented the GPT-2-style byte-to-Unicode lookup table with the same printable-byte ranges and sequential code-point assignment found in the recovered static initializer.
+- Reimplemented BPE pair ranking/merging, the original space-sensitive token splitter, UTF-8 byte conversion, emotion markers 1–3, unknown-vocabulary logging, and the 17-column rows with 16 reference-code slots.
+- Preserved public token IDs and constants. This is a Kotlin restoration based on the recovered bytecode's visible control flow; because JADX duplicated/removed instructions in `encode`, it still requires comparison against known tokenizer fixtures and an app-level TTS test before replacing the Java class.
+- No Java file was deleted or modified. The Kotlin implementation is not yet wired into APK packaging.
+
+### CI note
+
+- Earlier failures were caused by the validation project's Java/Kotlin JVM target mismatch (Java 17 vs Kotlin 1.8). The Gradle Kotlin target has now been set to JVM 17. A successful run for the corrected configuration and this tokenizer source is still required; do not treat previous failed runs as validation.
