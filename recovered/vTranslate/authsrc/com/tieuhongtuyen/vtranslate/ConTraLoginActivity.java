@@ -336,6 +336,11 @@ public final class ConTraLoginActivity extends Activity {
     }
    }
    if(firebaseValid){
+    String activeUid=getSharedPreferences(PREFS,0).getString("uid","");
+    String activeToken=getSharedPreferences(PREFS,0).getString("idToken","");
+    if(activeUid.isEmpty()||activeToken.isEmpty())throw new IOException("Thiếu thông tin phiên Firebase để kiểm tra thiết bị.");
+    // Re-check the original one-device lock on every automatic session restore.
+    claimDevice(activeUid,activeToken);
     restoreSupabaseSession();
     String savedEmail=getSharedPreferences(PREFS,0).getString("email","");
     appendHistory("Khôi phục phiên",savedEmail);
