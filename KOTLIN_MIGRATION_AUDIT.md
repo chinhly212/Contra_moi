@@ -51,3 +51,36 @@ The recovered `MainActivity.java` and `vTranslateApp.java` contain Kotlin metada
 - Do not add device binding/locking or email OTP/verification.
 - Do not change the existing Firebase `app_version` in-app updater.
 - Do not replace the known-working release build until a Kotlin build is verified.
+
+## Detailed lifecycle dependency review (2026-12-26)
+
+### `vTranslateApp`
+
+The recovered class is Kotlin-originated (Kotlin metadata version 2.1.0), but JADX emitted Java. Its observable startup sequence is:
+
+1. Lazily create the existing application dependency container (`C5979f` / `C8644f`) using the application context.
+2. Invoke the dependency container once before the superclass lifecycle call in the recovered `m4355a()` path.
+3. Call `Application.onCreate()`.
+4. Log application startup.
+5. Initialize the default Firebase app.
+6. Enable Firebase Realtime Database disk persistence.
+7. Load custom Piper pronunciation rules from `files/piper_rules.json`, falling back to the bundled Piper pronunciation text assets.
+8. Publish the loaded rules to the Piper rules manager and log the loaded count.
+
+Do not simplify this to only Firebase initialization: the lazy dependency graph and Piper rule initialization are part of the original startup behavior. The dependency container and its obfuscated interfaces must be mapped before replacing this class.
+
+### `MainActivity`
+
+The recovered Activity extends an AndroidX/Compose host and implements the app dependency-provider interface. Its recovered behavior includes:
+
+- Lazy Activity-scoped dependency creation and lifecycle integration.
+- Setup of the Compose content host.
+- APK signing-certificate SHA-256 allow-list check before displaying the main UI.
+- A blocking security warning and process exit when the signing certificate does not match.
+- Clearing an Activity reference from the lifecycle/dependency object during `onDestroy()`.
+
+This class must not be rewritten as a conventional View-based Activity or have its signing check removed as part of a language-only migration. The certificate allow-list also needs an explicit decision if the release signing identity is intentionally changed.
+
+### Build validation status
+
+The isolated Kotlin validation workflow exists, but no successful run has yet been observed. It currently compiles the added ConTra login Kotlin source only; it does not compile or replace the recovered app shell. Do not treat this workflow as proof that the whole application has migrated or that an APK has been produced.
