@@ -5,6 +5,7 @@ on:
   push:
     paths:
       - 'recovered/vTranslate/authsrc/**/*.kt'
+      - 'recovered/vTranslate/kotlinsrc/**/*.kt'
       - 'kotlin-validation/**'
       - '.github/workflows/validate-kotlin.yml'
 
