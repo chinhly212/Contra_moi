@@ -49,6 +49,7 @@ public final class ConTraLoginActivity extends Activity {
    runOnUiThread(this::openApp);
   }catch(Exception ex){String m=ex.getMessage()==null?"Không thể kết nối Firebase.":ex.getMessage();runOnUiThread(()->status.setText(m));}}).start();
  }
+ // A persisted Firebase refresh token proves an existing session; do not reclaim the one-device lock on every app launch.
  private void restoreSession(String token,String refreshToken){
   try{
    if(!refreshToken.isEmpty()){
