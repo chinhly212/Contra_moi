@@ -266,3 +266,15 @@ No subtitle or TTS class has been replaced in the active APK build. This review 
 - Corrected the streaming data buffer to 64 KiB, matching Media3 `C.DEFAULT_BUFFER_SEGMENT_SIZE` used by the Java implementation.
 - Confirmed matching NPY magic validation, version-1 two-byte header length, non-v1 four-byte header length path, shape tuple parsing, scalar/empty tuple fallback to one element, little-endian Float32 decoding, and short-payload behavior (unread output elements remain zero-filled).
 - The Java reader remains unchanged. Runtime fixture tests with real bundled .npy files are still required before switching production call sites.
+
+
+## VieNeuModelManager Kotlin restoration (2026-12-26)
+
+- Added `recovered/vTranslate/kotlinsrc/com/tieuhongtuyen/vtranslate/core/tts/vieneu/VieNeuModelManager.kt`.
+- Restored the model directory and file-path APIs, required-file checks for TTS and voice cloning packages, model deletion, default Hugging Face URLs, download progress callbacks, ZIP import, and ZIP extraction.
+- Preserved the original model filenames, required-file lists, temporary ZIP names, 20-second connect timeout, 120-second read timeout, 256 KiB I/O buffer, and progress milestones (0–0.8 download, 0.85 before extraction, 1.0 on completion).
+- Restored coroutine-based IO dispatch using `Dispatchers.IO`; the public methods return `Result<String>` and retain the original default URL/callback behavior.
+- ZIP extraction now rejects entries whose canonical paths escape the model directory. This is a deliberate path-traversal security hardening compared with the recovered Java implementation.
+- The isolated Kotlin validator now compiles the Kotlin manager instead of a placeholder manager stub and includes kotlinx-coroutines-core.
+- The recovered Java manager and generated Dagger factory remain unchanged. No APK call site has been switched to Kotlin. Runtime download/import tests, real model ZIP verification, Java-call-site/JVM ABI compatibility checks, and a complete Android APK build remain outstanding.
+- This migration must not be treated as production-wired until those checks pass.
