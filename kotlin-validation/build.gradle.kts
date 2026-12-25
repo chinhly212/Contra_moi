@@ -9,6 +9,7 @@ kotlin {
             kotlin.srcDir("../recovered/vTranslate/authsrc")
             kotlin.srcDir("../recovered/vTranslate/kotlinsrc")
             kotlin.srcDir("src/main/kotlin")
+            // Includes isolated compile-only Android/SDK stand-ins for recovered Java dependencies.
             kotlin.include("**/*.kt")
         }
     }
