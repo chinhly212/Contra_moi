@@ -249,3 +249,12 @@ No subtitle or TTS class has been replaced in the active APK build. This review 
 - Kept the original `extractFbank(float[])` JVM-facing instance method shape through a Kotlin `object`.
 - The original Java source remains unchanged and the new Kotlin file is not wired into the APK. Numerical parity still needs fixture-based comparison against the Java implementation, followed by a voice-cloning runtime test. Do not switch call sites until those checks pass.
 - Latest isolated Kotlin validation runs after the normalizer/tokenizer fixes are still running; this validation project is not a full Android build and does not produce an APK.
+
+
+## Kotlin validation checkpoint (2026-12-26)
+
+- GitHub Actions run `51835871576` for commit `f0c48a98057bec7b7ef60d40ab61b866bbf78dbb` completed successfully.
+- Confirmed steps: Java setup, Android SDK platform setup, Gradle setup, isolated first-party Kotlin compilation, and compiled login-class check.
+- This proves the current selected Kotlin source set compiles in the isolated validation project. It does not prove a complete Android APK build, Java/Kotlin binary compatibility with every original call site, or runtime behavior. The APK workflow and recovered Java source remain unchanged.
+- VieNeuVoiceCloner review: helper methods cover ONNX speaker embedding and acoustic-code extraction, WAV PCM16 parsing, content-URI display-name lookup, and a coroutine-dispatched clone operation. JADX exposes only the coroutine continuation class for `cloneVoiceFromUri`; the worker body it invokes is not present in the recovered source directory. The coroutine path performs work on a background executor and returns a `VieNeuVoice` through a pair-like wrapper, but the missing worker body prevents a safe full Kotlin port of the public clone operation. Do not replace the existing Java cloner until that worker's bytecode/DEX behavior is recovered and tested.
+- The Kotlin Fbank extractor is now part of the successful isolated compile. Numerical equivalence and ONNX voice-cloning runtime tests remain outstanding.
