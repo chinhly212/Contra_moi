@@ -169,7 +169,7 @@ class VieNeuPhonemizer(
         private const val TAG = "VieNeuPhonemizer"
         private const val DICT_FILENAME = "vieneu_vi_g2p.json"
         private const val ENG_DICT_PATH = "kokoro/cmudict_ipa.dict"
-        private val TOKEN_PATTERN = Regex("(\\\\p{L}+|\\\\p{N}+|[^\\\\s\\\\p{L}\\\\p{N}]+)")
+        private val TOKEN_PATTERN = Regex("(\\p{L}+|\\p{N}+|[^\\s\\p{L}\\p{N}]+)")
         private val COMMON_EN_VI_WORDS = mapOf(
         "haha" to "hɑːhˈɑː",
         "hehe" to "hˈeɪhˈeɪ",
