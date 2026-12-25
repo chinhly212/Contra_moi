@@ -258,3 +258,11 @@ No subtitle or TTS class has been replaced in the active APK build. This review 
 - This proves the current selected Kotlin source set compiles in the isolated validation project. It does not prove a complete Android APK build, Java/Kotlin binary compatibility with every original call site, or runtime behavior. The APK workflow and recovered Java source remain unchanged.
 - VieNeuVoiceCloner review: helper methods cover ONNX speaker embedding and acoustic-code extraction, WAV PCM16 parsing, content-URI display-name lookup, and a coroutine-dispatched clone operation. JADX exposes only the coroutine continuation class for `cloneVoiceFromUri`; the worker body it invokes is not present in the recovered source directory. The coroutine path performs work on a background executor and returns a `VieNeuVoice` through a pair-like wrapper, but the missing worker body prevents a safe full Kotlin port of the public clone operation. Do not replace the existing Java cloner until that worker's bytecode/DEX behavior is recovered and tested.
 - The Kotlin Fbank extractor is now part of the successful isolated compile. Numerical equivalence and ONNX voice-cloning runtime tests remain outstanding.
+
+
+## NPY reader parity review
+
+- Compared the Kotlin reader with the recovered Java implementation in detail.
+- Corrected the streaming data buffer to 64 KiB, matching Media3 `C.DEFAULT_BUFFER_SEGMENT_SIZE` used by the Java implementation.
+- Confirmed matching NPY magic validation, version-1 two-byte header length, non-v1 four-byte header length path, shape tuple parsing, scalar/empty tuple fallback to one element, little-endian Float32 decoding, and short-payload behavior (unread output elements remain zero-filled).
+- The Java reader remains unchanged. Runtime fixture tests with real bundled .npy files are still required before switching production call sites.
