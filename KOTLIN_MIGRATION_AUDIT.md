@@ -346,3 +346,8 @@ No subtitle or TTS class has been replaced in the active APK build. This review 
 - Added `OcrResult.kt` as a mutable Kotlin class with a no-argument constructor and the exact original public properties: `x0` through `x3`, `y0` through `y3`, `label` (default empty string), and `prob`. It is deliberately not a data class.
 - Added `OcrEngine.kt` with the original `Context` initializer, suspend `recognize(Bitmap): String` and `recognizeToBlocks(Bitmap): List<OcrBlock>` methods, release hook, and default reset/filter/calibration methods (`isCalibrated` defaults to false).
 - These are source-only migrations. The original Java files remain active; Paddle JNI, OCR engine implementation, native library packaging and all call sites are unchanged. Kotlin validation is running but these new OCR files have not yet been confirmed by a successful CI result or device test.
+## PaddleOCR JNI bridge Kotlin restoration (2026-12-26)
+
+- Added `PaddleOcrNcnn.kt` with the same constructor-time `System.loadLibrary("paddleocrncnn")` attempt and the same `UnsatisfiedLinkError` handling.
+- Preserved the native method names and argument order exactly: `Init(AssetManager, Class, boolean): boolean` and `Detect(Bitmap, boolean, float, float, float, int): OcrResult[]?`. This is essential because JNI resolves native entry points by class/method/signature.
+- No native `.so`, model assets, ABI filters, or PaddleOCR engine call sites were changed. Java bridge remains active pending JVM descriptor inspection, CI compilation and device OCR testing.
