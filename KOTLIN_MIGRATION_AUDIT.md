@@ -109,3 +109,50 @@ The isolated Kotlin validation workflow exists, but no successful run has yet be
 ### Next safe migration slice
 
 The lowest-risk OCR slice is the pair of model classes (`OcrBlock`, `OcrResult`) followed by `OcrUtils` and `ChineseTextNormalizer`. The engine interface and Paddle implementation should follow only after coroutine, native-library and call-site compatibility are verified. No OCR source has been replaced in the APK at this stage.
+
+## Subtitle service and VieNeu TTS dependency review (2026-12-26)
+
+### SubtitleForegroundService
+
+- The recovered class is Kotlin-originated (Kotlin metadata 2.1.0), despite JADX output being Java.
+- It is a foreground Android Service and extends the obfuscated superclass `AbstractServiceC3606x`; the superclass must be resolved before a replacement can be integrated.
+- Its public surface includes `onCreate`, `onStartCommand`, and `onDestroy`, plus internal suspend/coroutine methods, subtitle file creation, notification updates, and timestamp formatting.
+- Imports and referenced systems show dependencies on the OCR engine, OkHttp, Media3, OpenCV, Android notification APIs, FileProvider, and file/export operations.
+- The source is approximately 138 KB and heavily decompiled/obfuscated. Rewriting it directly from this Java rendering is high risk: service lifecycle, coroutine cancellation, notification channel behavior, capture/recognition flow, and exported subtitle files could regress.
+- Migration gate: map the service superclass and all coroutine helper classes; inspect the manifest declaration, foreground-service type and required permissions; enumerate all callers/intents; then port while preserving the component name and intent contract.
+
+### VieNeu TTS
+
+First-party Kotlin-originated classes identified:
+
+- `VieNeuModelManager`: model download/import/delete, ZIP extraction, model directory and required-file checks.
+- `VieNeuPhonemizer`: Vietnamese/English phonemization and dictionary loading.
+- `VieNeuTokenizer`: vocabulary/BPE tokenization and audio/text token IDs.
+- `VieNeuVoice`: voice data model including speaker embeddings and reference-code arrays.
+- `VieNeuVoiceCatalog`: bundled/user voice loading, cloned voice persistence, default voice selection.
+- `VieNeuNormalizer`: delegates text normalization to the existing text-normalization library.
+- `NpyStreamReader` and `ParsedNpyStream`: NumPy stream parsing and parsed shape/data model.
+- `clone/KaldiFbankExtractor` and `clone/VieNeuVoiceCloner`: audio feature extraction and voice cloning.
+
+Compatibility-critical constants and data contracts found:
+
+- Default model archive: `vieneu_v3_turbo_int8.zip`; cloning archive: `vieneu_v3_turbo_cloning.zip`.
+- Model URLs currently point to the existing `hongtuyen/vTranslate` Hugging Face dataset.
+- Required inference files include `vieneu_prefill.onnx`, `vieneu_decode_step.onnx`, `vieneu_acoustic_cached.onnx`, `moss_audio_tokenizer_decode_full.onnx`, `vieneu_v3_heads.npz`, and `voices_v3_turbo.json`.
+- Cloning files include `speaker_encoder.onnx`, `moss_audio_tokenizer_encode.onnx`, and `moss_audio_tokenizer_encode.data`.
+- The voice catalog currently defaults to `Ngọc Huyền`; fallback voice labels and clone action labels are part of the user-visible behavior.
+- Tokenizer constants (including vocabulary IDs, hidden size 768 and N_VQ 16) must remain unchanged.
+
+### Generated code and migration boundary
+
+Dagger/Hilt-style `*_Factory` classes and compiler-generated coroutine continuation classes (names containing `$...`) are generated/decompiler artifacts. They should not be hand-converted as application source. Regenerate them from the actual DI/build setup where possible, or preserve them as compiled/generated artifacts during the staged migration.
+
+### Recommended order
+
+1. Convert and JVM-signature-test small data classes: `VieNeuVoice`, `ParsedNpyStream` (and OCR models from the previous section).
+2. Convert pure/small utilities: `VieNeuNormalizer`, then `NpyStreamReader`; verify byte-for-byte parsing behavior with existing NPY fixtures.
+3. Convert `VieNeuPhonemizer`, `VieNeuTokenizer`, and `VieNeuVoiceCatalog` while preserving dictionary/vocabulary/voice JSON formats.
+4. Convert `VieNeuModelManager` and voice cloning only after coroutine, file layout, download/import and model-integrity tests exist.
+5. Treat `SubtitleForegroundService` as a separate high-risk migration after the manifest, superclass and all callers are mapped.
+
+No subtitle or TTS class has been replaced in the active APK build. This review documents migration boundaries only; it does not certify Kotlin compilation or runtime behavior.
