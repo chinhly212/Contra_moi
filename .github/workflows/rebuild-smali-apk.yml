@@ -1,4 +1,5 @@
 name: Build ConTra release APK (fixed signing key)
+# Rebuild after the email/password-only login change.
 
 on:
   workflow_dispatch:
