@@ -387,3 +387,16 @@ No subtitle or TTS class has been replaced in the active APK build. This review 
 - Confirmed the recovered median is the sorted list element at `size / 2` (upper middle for even counts); Kotlin uses the same index.
 - Confirmed the recovered label trimming removes leading/trailing whitespace before creating `OcrBlock`; Kotlin uses `trim()`.
 - Confirmed the original JNI result loop explicitly skips null array entries; the Kotlin port now includes the same guard.
+## MediaProjection callback Kotlin restoration (2026-12-26)
+
+- Added `p358z8/C9264b.kt` as an empty subclass of `MediaProjection.Callback`, matching the recovered callback class used by `BubbleService` on Android 14+.
+- This is intentionally a no-op callback; no stop/release policy or projection lifecycle was added because the recovered Java callback contains no overrides.
+- The original Java callback remains in the recovered source tree. The Kotlin class is not yet selected by the APK build.
+
+## BubbleService migration boundary review
+
+- `BubbleService` itself is not yet ported. Its responsibilities include foreground notification/channel setup, injected translation/data repositories, construction and lifecycle of `C3576i`, screen capture `MediaProjection`, `ImageReader`, `VirtualDisplay`, Android 14 callback registration, display-rotation recreation, and coordinated release of projection, display, reader, bitmap, overlay view and observer resources.
+- Its overlay controller `p113ha/C3576i` is a large class combining draggable/double-tap bubble UI, translation state, coroutine work and several repositories. Its view implementation `C3563b0` and service superclass/lifecycle contract also need to be mapped before a safe Kotlin port.
+- The generic obfuscated `p001a0/C0002a0` is shared by unrelated code paths (velocity tracking, media indexing and screen-capture resources). It must not be mechanically renamed or wholly converted as if it were only a capture-session class. Its `m6e()` cleanup path releases VirtualDisplay, ImageReader, MediaProjection and Bitmap.
+- `CapturePermissionActivity.kt` was compared with its Java original: request code 1001, MediaProjection permission intent, service action and extras match. It remains un-wired until manifest and service integration are validated.
+- No BubbleService or overlay-controller Java source was removed or replaced.
