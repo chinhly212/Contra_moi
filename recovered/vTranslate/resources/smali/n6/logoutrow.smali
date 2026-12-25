@@ -5,7 +5,8 @@
 .method public static a(Lfb/j0;Lo0/q;I)V
     .locals 24
 
-    iget-object v0, p0, Lfb/j0;->l:Landroid/content/Context;
+    move-object/from16 v0, p0
+    iget-object v0, v0, Lfb/j0;->l:Landroid/content/Context;
     new-instance v1, Lfb/logoutclick;
     invoke-direct {v1, v0}, Lfb/logoutclick;-><init>(Landroid/content/Context;)V
 
