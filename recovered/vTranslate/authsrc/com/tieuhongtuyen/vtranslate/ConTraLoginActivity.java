@@ -4,7 +4,6 @@ import android.app.AlertDialog;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
-import android.provider.Settings;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.*;
@@ -106,7 +105,7 @@ public final class ConTraLoginActivity extends Activity {
   card.addView(login,new LinearLayout.LayoutParams(-1,dp(50)));
   Button signup=makeButton("Tạo tài khoản mới",false);signup.setOnClickListener(v->submit(true));
   LinearLayout.LayoutParams signupLp=new LinearLayout.LayoutParams(-1,dp(50));signupLp.topMargin=dp(10);card.addView(signup,signupLp);
-  TextView note=makeText("Bảo mật tài khoản · Đồng bộ phiên đăng nhập",12,Color.rgb(113,113,122),false);
+  TextView note=makeText("Đăng nhập bằng email và mật khẩu",12,Color.rgb(113,113,122),false);
   note.setGravity(Gravity.CENTER);note.setPadding(0,dp(20),0,0);page.addView(note);
   setContentView(scroll);
  }
@@ -125,15 +124,11 @@ public final class ConTraLoginActivity extends Activity {
    if(access.isEmpty()||userId.isEmpty()){
     throw new IOException("Supabase đang yêu cầu xác nhận email. Cần tắt Confirm email trong Auth settings để đăng ký không cần mã/email.");
    }
-   statusOnUi("Đang kiểm tra thiết bị đã liên kết...");
-   claimSupabaseDevice(userId,access);
    saveSupabaseSession(auth,e,create?"Đăng ký":"Đăng nhập");
    runOnUiThread(this::openApp);
   }catch(Exception ex){String m=ex.getMessage()==null?"Không thể xác thực tài khoản Supabase.":ex.getMessage();runOnUiThread(()->status.setText(m));}}).start();
  }
- private void statusOnUi(String message){runOnUiThread(()->{if(status!=null)status.setText(message);});}
-
- // Restore the Supabase session and re-check the one-device lock.
+ // Restore the Supabase session on any device.
  private JSONObject supabaseAuth(boolean create,String emailAddress,String pass)throws Exception{
   JSONObject body=new JSONObject().put("email",emailAddress).put("password",pass);
   return supabaseRequest(create?"signup":"token?grant_type=password",body);
@@ -175,7 +170,6 @@ public final class ConTraLoginActivity extends Activity {
    String emailAddress=user.optString("email",getSharedPreferences(PREFS,0).getString("email",""));
    String access=refreshed.optString("access_token",""),uid=user.optString("id","");
    if(access.isEmpty()||uid.isEmpty())throw new IOException("Phiên Supabase không hợp lệ.");
-   claimSupabaseDevice(uid,access);
    saveSupabaseSession(refreshed,emailAddress,"Khôi phục phiên");
    runOnUiThread(this::openApp);return;
   }catch(Exception ignored){}
@@ -193,36 +187,6 @@ public final class ConTraLoginActivity extends Activity {
    for(int i=0;i<history.length()&&i<49;i++)updated.put(history.getJSONObject(i));
    prefs.edit().putString("loginHistory",updated.toString()).putLong("lastLoginAt",System.currentTimeMillis()).putString("lastLoginAction",action).commit();
   }catch(Exception ignored){}
- }
- private JSONObject supabaseTableRequest(String endpoint,String method,String accessToken,JSONObject body)throws Exception{
-  HttpURLConnection c=(HttpURLConnection)new URL(SUPABASE_URL+"/rest/v1/"+endpoint).openConnection();
-  c.setRequestMethod(method);c.setConnectTimeout(20000);c.setReadTimeout(20000);
-  c.setRequestProperty("apikey",SUPABASE_KEY);c.setRequestProperty("Authorization","Bearer "+accessToken);
-  c.setRequestProperty("Accept","application/json");
-  if(body!=null){c.setDoOutput(true);c.setRequestProperty("Content-Type","application/json");c.setRequestProperty("Prefer","return=minimal");try(OutputStream o=c.getOutputStream()){o.write(body.toString().getBytes(StandardCharsets.UTF_8));}}
-  int code=c.getResponseCode();InputStream in=code>=200&&code<300?c.getInputStream():c.getErrorStream();
-  ByteArrayOutputStream out=new ByteArrayOutputStream();if(in!=null){byte[] b=new byte[2048];int n;while((n=in.read(b))!=-1)out.write(b,0,n);in.close();}
-  c.disconnect();String raw=out.toString("UTF-8");
-  if(code<200||code>=300)throw new IOException("Supabase kiểm tra thiết bị lỗi HTTP "+code+(raw.isEmpty()?".":": "+raw));
-  return raw.trim().isEmpty()?new JSONObject():new JSONObject().put("rows",new org.json.JSONArray(raw));
- }
- private void claimSupabaseDevice(String userId,String accessToken)throws Exception{
-  String device=Settings.Secure.getString(getContentResolver(),Settings.Secure.ANDROID_ID);
-  if(device==null||device.length()<8)throw new IOException("Không đọc được mã thiết bị.");
-  String filter="contra_device_locks?user_id=eq."+java.net.URLEncoder.encode(userId,"UTF-8")+"&select=device_id";
-  JSONObject found=supabaseTableRequest(filter,"GET",accessToken,null);
-  org.json.JSONArray rows=found.optJSONArray("rows");
-  if(rows!=null&&rows.length()>0){
-   if(!device.equals(rows.getJSONObject(0).optString("device_id")))throw new IOException("Tài khoản này đã được liên kết với thiết bị khác.");
-   return;
-  }
-  try{
-   supabaseTableRequest("contra_device_locks","POST",accessToken,new JSONObject().put("user_id",userId).put("device_id",device));
-  }catch(Exception insertError){
-   JSONObject retry=supabaseTableRequest(filter,"GET",accessToken,null);
-   org.json.JSONArray latest=retry.optJSONArray("rows");
-   if(latest==null||latest.length()==0||!device.equals(latest.getJSONObject(0).optString("device_id")))throw new IOException("Không thể liên kết thiết bị trên Supabase: "+insertError.getMessage());
-  }
  }
  private void openApp(){
   android.content.Intent i=new android.content.Intent();
