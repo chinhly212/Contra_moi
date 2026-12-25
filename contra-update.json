@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "appId": "com.tieuhongtuyen.vtranslate",
+  "versionCode": 75,
+  "versionName": "8.0",
+  "minimumVersionCode": 75,
+  "apkUrl": "",
+  "releaseNotes": "",
+  "remoteValues": {
+    "maintenanceMode": false,
+    "announcement": ""
+  }
+}
