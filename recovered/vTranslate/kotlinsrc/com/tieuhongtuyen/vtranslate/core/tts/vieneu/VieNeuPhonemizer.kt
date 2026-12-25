@@ -161,7 +161,8 @@ class VieNeuPhonemizer(
         return if (wordCount >= 5 || last !in charArrayOf('!', '?', ',', ';', ':')) {
             if (last in charArrayOf('.', '!', '?', ',', ';', ':')) result else "$result."
         } else {
-            result.dropLast(1).trimEnd() + "."
+            // Match recovered code: trim trailing whitespace, then append a period.
+            result.trimEnd() + "."
         }
     }
 
