@@ -1,5 +1,13 @@
 package com.tieuhongtuyen.vtranslate;
 import android.app.Activity;
+import android.app.AlertDialog;
+import android.app.DownloadManager;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
+import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.view.Gravity;
@@ -15,6 +23,7 @@ import java.nio.charset.StandardCharsets;
 public final class ConTraLoginActivity extends Activity {
  private static final String PREFS="contra_auth", BASE="https://identitytoolkit.googleapis.com/v1/";
  private EditText email,password; private TextView status; private String key, databaseUrl;
+ private BroadcastReceiver updateDownloadReceiver;
  @Override public void onCreate(Bundle b){
   super.onCreate(b);
   getWindow().setStatusBarColor(Color.WHITE); getWindow().setNavigationBarColor(Color.WHITE);
@@ -23,7 +32,71 @@ public final class ConTraLoginActivity extends Activity {
   int dbid=getResources().getIdentifier("firebase_database_url","string",getPackageName()); databaseUrl=dbid==0?"":getString(dbid);
   String token=getSharedPreferences(PREFS,0).getString("idToken","");
   String refreshToken=getSharedPreferences(PREFS,0).getString("refreshToken","");
+  registerUpdateDownloadReceiver();
+  new Thread(this::checkRemoteUpdates).start();
   if(!token.isEmpty()||!refreshToken.isEmpty()) new Thread(()->restoreSession(token,refreshToken)).start(); else showLogin();
+ }
+
+ private static final String UPDATE_MANIFEST="https://raw.githubusercontent.com/chinhly212/Contra_moi/ui-recovery-inspect/contra-update.json";
+ private void checkRemoteUpdates(){
+  HttpURLConnection c=null;
+  try{
+   c=(HttpURLConnection)new URL(UPDATE_MANIFEST).openConnection();
+   c.setRequestMethod("GET");c.setConnectTimeout(8000);c.setReadTimeout(8000);c.setRequestProperty("Cache-Control","no-cache");
+   int code=c.getResponseCode();if(code<200||code>=300)return;
+   ByteArrayOutputStream out=new ByteArrayOutputStream();
+   try(InputStream in=c.getInputStream()){byte[] b=new byte[2048];int n;while((n=in.read(b))!=-1)out.write(b,0,n);}
+   JSONObject manifest=new JSONObject(out.toString("UTF-8"));
+   if(!"com.tieuhongtuyen.vtranslate".equals(manifest.optString("appId")))return;
+   JSONObject values=manifest.optJSONObject("remoteValues");
+   getSharedPreferences(PREFS,0).edit().putString("remoteConfig",values==null?"{}":values.toString()).putLong("remoteConfigFetchedAt",System.currentTimeMillis()).commit();
+   int latest=manifest.optInt("versionCode",0), installed;
+   if(Build.VERSION.SDK_INT>=28)installed=(int)getPackageManager().getPackageInfo(getPackageName(),0).getLongVersionCode();
+   else installed=getPackageManager().getPackageInfo(getPackageName(),0).versionCode;
+   String apkUrl=manifest.optString("apkUrl","").trim();
+   if(latest>installed&&!apkUrl.isEmpty()){
+    String version=manifest.optString("versionName",String.valueOf(latest));
+    String notes=manifest.optString("releaseNotes","Có phiên bản ConTra mới.");
+    runOnUiThread(()->{
+     if(isFinishing()||isDestroyed())return;
+     new AlertDialog.Builder(this).setTitle("Có bản cập nhật ConTra "+version).setMessage(notes+"\n\nBạn có muốn tải và cài đặt bản cập nhật không?")
+      .setNegativeButton("Để sau",null).setPositiveButton("Cập nhật",(d,w)->downloadUpdate(apkUrl,version)).show();
+    });
+   }
+  }catch(Exception ignored){}finally{if(c!=null)c.disconnect();}
+ }
+ private void downloadUpdate(String url,String version){
+  try{
+   if(!url.startsWith("https://"))throw new IOException("Đường dẫn cập nhật không an toàn.");
+   DownloadManager dm=(DownloadManager)getSystemService(DOWNLOAD_SERVICE);
+   DownloadManager.Request request=new DownloadManager.Request(Uri.parse(url));
+   request.setTitle("ConTra "+version);request.setDescription("Đang tải bản cập nhật");
+   request.setMimeType("application/vnd.android.package-archive");
+   request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+   long id=dm.enqueue(request);
+   getSharedPreferences(PREFS,0).edit().putLong("updateDownloadId",id).commit();
+   Toast.makeText(this,"Đã bắt đầu tải bản cập nhật.",Toast.LENGTH_LONG).show();
+  }catch(Exception e){Toast.makeText(this,"Không thể tải bản cập nhật: "+e.getMessage(),Toast.LENGTH_LONG).show();}
+ }
+ private void registerUpdateDownloadReceiver(){
+  updateDownloadReceiver=new BroadcastReceiver(){
+   @Override public void onReceive(Context context,Intent intent){
+    long id=intent.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID,-1);
+    if(id!=getSharedPreferences(PREFS,0).getLong("updateDownloadId",-2))return;
+    DownloadManager dm=(DownloadManager)getSystemService(DOWNLOAD_SERVICE);
+    Uri uri=dm.getUriForDownloadedFile(id);
+    if(uri==null){Toast.makeText(ConTraLoginActivity.this,"Tải APK thất bại. Hãy thử lại.",Toast.LENGTH_LONG).show();return;}
+    Intent install=new Intent(Intent.ACTION_VIEW).setDataAndType(uri,"application/vnd.android.package-archive");
+    install.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_ACTIVITY_NEW_TASK);
+    try{startActivity(install);}catch(Exception e){Toast.makeText(ConTraLoginActivity.this,"Không mở được trình cài đặt APK.",Toast.LENGTH_LONG).show();}
+   }
+  };
+  IntentFilter filter=new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE);
+  if(Build.VERSION.SDK_INT>=33)registerReceiver(updateDownloadReceiver,filter,Context.RECEIVER_NOT_EXPORTED);else registerReceiver(updateDownloadReceiver,filter);
+ }
+ @Override protected void onDestroy(){
+  if(updateDownloadReceiver!=null){try{unregisterReceiver(updateDownloadReceiver);}catch(Exception ignored){}}
+  super.onDestroy();
  }
  private void showLogin(){
   LinearLayout root=new LinearLayout(this); root.setOrientation(1); root.setPadding(40,56,40,28); root.setBackgroundColor(Color.rgb(250,250,250));
