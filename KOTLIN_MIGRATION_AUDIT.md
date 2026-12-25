@@ -364,3 +364,15 @@ No subtitle or TTS class has been replaced in the active APK build. This review 
 - Preserved `release()` semantics: it resets only the initialized flag because the native bridge exposes no release method. `resetSession()` clears calibration samples and resets calibrated height/state. Non-negative filter ratios are accepted.
 - The Kotlin source is not wired into the application; Java `PaddleOcrEngine` remains active. The CI validation project has been extended with compile-only stand-ins for ONNX Runtime and FFmpegKit; these stand-ins do not execute native inference and are not app dependencies.
 - Full parity is not yet established. Remaining checks: verify median/grouping behavior against the original DEX, compare bounding boxes and filter outputs using fixed images, inspect JVM descriptors for the Kotlin interface/native bridge, and run OCR on-device with the original NCNN `.so` and model assets.
+## Screen-capture permission activity Kotlin restoration (2026-12-26)
+
+- Added `overlay/CapturePermissionActivity.kt` preserving the original request code `1001`, `MediaProjectionManager.createScreenCaptureIntent()`, success-only result forwarding to `BubbleService`, action `ACTION_PROJECTION_GRANTED`, extras `RESULT_CODE` and `RESULT_DATA`, and unconditional `finish()` after handling the activity result.
+- The Kotlin class intentionally keeps the existing Activity Result API contract; it does not change `BubbleService`, projection lifecycle, overlay behavior, or manifest declarations.
+- Added a validation-only `BubbleService` stand-in because the isolated Kotlin compiler does not compile the recovered Java tree. It is not included in the application source or APK.
+- Java `CapturePermissionActivity` remains active. Manifest entry/class wiring and Android screen-capture permission flow must be validated before switching the runtime class.
+
+## Kotlin validation corrections
+
+- CI exposed a missing `return` in `VieNeuModelManager.downloadAndExtract`; changed the method to return its `try` expression. Earlier failures also occurred before compile-only FFmpegKit/ONNX stand-ins were included in the checked-out commit. A fresh run is required to establish the result.
+- `PaddleOcrEngine.kt` now skips nullable slots in the JNI-returned `OcrResult[]`, matching the recovered Java null guard.
+- These isolated validation stubs are compile-time scaffolding only; they do not substitute for the actual Android dependencies or native/runtime tests.
