@@ -31,7 +31,7 @@ public final class ConTraLoginActivity extends Activity {
  // Called by the existing Settings screen after the user confirms sign-out.
  public static void logout(Context context){
   context.getSharedPreferences(PREFS,0).edit()
-   .remove("idToken").remove("refreshToken").remove("uid").commit();
+   .remove("idToken").remove("refreshToken").remove("uid").remove("supabaseAccessToken").remove("supabaseRefreshToken").remove("supabaseUserId").commit();
   Intent intent=new Intent(context,ConTraLoginActivity.class);
   intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK|Intent.FLAG_ACTIVITY_CLEAR_TASK);
   context.startActivity(intent);
@@ -133,7 +133,7 @@ public final class ConTraLoginActivity extends Activity {
  }
  private void statusOnUi(String message){runOnUiThread(()->{if(status!=null)status.setText(message);});}
 
- // Restore the Firebase session and re-check the existing one-device lock.
+ // Restore the Supabase session and re-check the one-device lock.
  private JSONObject supabaseAuth(boolean create,String emailAddress,String pass)throws Exception{
   JSONObject body=new JSONObject().put("email",emailAddress).put("password",pass);
   return supabaseRequest(create?"signup":"token?grant_type=password",body);
