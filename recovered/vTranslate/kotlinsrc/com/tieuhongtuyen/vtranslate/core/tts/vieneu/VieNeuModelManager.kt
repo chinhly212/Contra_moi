@@ -36,7 +36,7 @@ class VieNeuModelManager(private val context: Context) {
     suspend fun downloadModel(
         downloadUrl: String = DEFAULT_DOWNLOAD_URL,
         onProgress: (Float) -> Unit = {}
-    ): Result<String> = withContext(Dispatchers.IO) {
+    ): String = withContext(Dispatchers.IO) {
         downloadAndExtract(
             downloadUrl = downloadUrl,
             temporaryName = ZIP_FILE_NAME + ".tmp",
@@ -48,7 +48,7 @@ class VieNeuModelManager(private val context: Context) {
     suspend fun downloadCloningModel(
         downloadUrl: String = CLONING_DOWNLOAD_URL,
         onProgress: (Float) -> Unit = {}
-    ): Result<String> = withContext(Dispatchers.IO) {
+    ): String = withContext(Dispatchers.IO) {
         downloadAndExtract(
             downloadUrl = downloadUrl,
             temporaryName = CLONING_ZIP_FILE_NAME + ".tmp",
@@ -60,13 +60,11 @@ class VieNeuModelManager(private val context: Context) {
     suspend fun importModelFromZip(
         uri: Uri,
         onProgress: (Float) -> Unit = {}
-    ): Result<String> = withContext(Dispatchers.IO) {
+    ): String = withContext(Dispatchers.IO) {
         try {
             Log.d(TAG, "Bắt đầu nhập mô hình VieNeu-TTS từ Uri: $uri")
             val input = context.contentResolver.openInputStream(uri)
-                ?: return@withContext Result.failure(
-                    Exception("Không thể mở tệp .zip đã chọn")
-                )
+                ?: throw Exception("Không thể mở tệp .zip đã chọn")
 
             var extracted = 0
             input.use { source ->
@@ -91,26 +89,22 @@ class VieNeuModelManager(private val context: Context) {
             }
 
             if (extracted == 0) {
-                return@withContext Result.failure(
-                    Exception("Tệp zip rỗng hoặc không thể giải nén")
-                )
+                throw Exception("Tệp zip rỗng hoặc không thể giải nén")
             }
             if (!isDownloaded) {
                 val missing = REQUIRED_FILES.filter {
                     val file = File(modelsDir, it)
                     !file.exists() || file.length() == 0L
                 }
-                return@withContext Result.failure(
-                    Exception("Tệp zip thiếu các file bắt buộc: ${missing.joinToString()}")
-                )
+                throw Exception("Tệp zip thiếu các file bắt buộc: ${missing.joinToString()}")
             }
 
             onProgress(1.0f)
             Log.d(TAG, "Nhập mô hình VieNeu-TTS từ zip thành công! Đã giải nén $extracted file.")
-            Result.success(modelsDir.absolutePath)
+            modelsDir.absolutePath
         } catch (error: Exception) {
             Log.e(TAG, "Lỗi khi giải nén tệp zip: ${error.message}", error)
-            Result.failure(error)
+            throw error
         }
     }
 
@@ -127,7 +121,7 @@ class VieNeuModelManager(private val context: Context) {
         temporaryName: String,
         progress: (Float) -> Unit,
         label: String
-    ): Result<String> {
+    ): String {
         val temporaryFile = File(modelsDir, temporaryName)
         var connection: HttpURLConnection? = null
         try {
@@ -155,11 +149,11 @@ class VieNeuModelManager(private val context: Context) {
             temporaryFile.delete()
             progress(1.0f)
             Log.d(TAG, "Giải nén hoàn tất! Các file trong vieneu_models: ${modelsDir.list()?.joinToString()}")
-            Result.success(modelsDir.absolutePath)
+            modelsDir.absolutePath
         } catch (error: Exception) {
             temporaryFile.delete()
             Log.e(TAG, "Tải hoặc giải nén $label thất bại: ${error.message}", error)
-            Result.failure(error)
+            throw error
         } finally {
             connection?.disconnect()
         }
