@@ -240,3 +240,12 @@ No subtitle or TTS class has been replaced in the active APK build. This review 
 
 - The current isolated CI compilation is failing for source-set reasons, not a passing full-app build: it sees both Java and Kotlin `ConTraLoginActivity` definitions and lacks the recovered Java/obfuscated dependencies referenced by `VieNeuNormalizer`, `VieNeuTokenizer`, and the VieNeu classes.
 - The validator must be corrected to distinguish Kotlin source files from Java source files and provide the actual first-party Java dependency sources (or dedicated validation stubs) before any source can be marked compiled. No APK workflow or installed app has been changed by these Kotlin additions.
+
+
+## Kaldi Fbank extractor Kotlin port
+
+- Added `recovered/vTranslate/kotlinsrc/com/tieuhongtuyen/vtranslate/core/tts/vieneu/clone/KaldiFbankExtractor.kt`.
+- Ported the recovered singleton's feature extraction pipeline: 16 kHz input, 400-sample frame, 160-sample hop, 512-point radix-2 FFT, 80 triangular Mel filters spanning 20–8000 Hz, Povey window, 0.97 pre-emphasis, log-energy floor, and per-Mel-bin mean subtraction across frames.
+- Kept the original `extractFbank(float[])` JVM-facing instance method shape through a Kotlin `object`.
+- The original Java source remains unchanged and the new Kotlin file is not wired into the APK. Numerical parity still needs fixture-based comparison against the Java implementation, followed by a voice-cloning runtime test. Do not switch call sites until those checks pass.
+- Latest isolated Kotlin validation runs after the normalizer/tokenizer fixes are still running; this validation project is not a full Android build and does not produce an APK.
