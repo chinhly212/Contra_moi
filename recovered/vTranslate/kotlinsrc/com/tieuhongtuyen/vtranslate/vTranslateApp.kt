@@ -28,7 +28,7 @@ class vTranslateApp : Application(), InterfaceC6858b {
         if (!f4619p) {
             f4619p = true
             val dependencies = f4620q.mo4312b() as InterfaceC8652n
-            dependencies.javaClass
+            dependencies::class.java
         }
         super.onCreate()
     }
