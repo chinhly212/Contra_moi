@@ -15,6 +15,7 @@ kotlin {
 }
 
 dependencies {
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.1")
     // Android framework and org.json APIs are provided by the Android SDK.
     compileOnly(files(System.getenv("ANDROID_HOME") + "/platforms/android-35/android.jar"))
 }
