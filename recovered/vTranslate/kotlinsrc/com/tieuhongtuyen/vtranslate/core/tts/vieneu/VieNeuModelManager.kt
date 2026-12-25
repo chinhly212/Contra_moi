@@ -132,7 +132,7 @@ class VieNeuModelManager(private val context: Context) {
     ): String {
         val temporaryFile = File(modelsDir, temporaryName)
         var connection: HttpURLConnection? = null
-        try {
+        return try {
             Log.d(TAG, "Bắt đầu tải $label từ: $downloadUrl")
             connection = openFollowingRedirects(downloadUrl)
             val total = connection.contentLengthLong
