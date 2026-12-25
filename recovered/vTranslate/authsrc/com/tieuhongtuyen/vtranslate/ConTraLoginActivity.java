@@ -145,16 +145,63 @@ public final class ConTraLoginActivity extends Activity {
   if(updateDownloadReceiver!=null){try{unregisterReceiver(updateDownloadReceiver);}catch(Exception ignored){}}
   super.onDestroy();
  }
+ private int dp(float value){return (int)(value*getResources().getDisplayMetrics().density+0.5f);}
+ private android.graphics.drawable.GradientDrawable shape(int color,int stroke,int radius){
+  android.graphics.drawable.GradientDrawable d=new android.graphics.drawable.GradientDrawable();
+  d.setColor(color);d.setCornerRadius(dp(radius));
+  if(stroke!=0)d.setStroke(dp(1),stroke);
+  return d;
+ }
+ private TextView makeText(String value,int size,int color,boolean bold){
+  TextView t=new TextView(this);t.setText(value);t.setTextSize(size);t.setTextColor(color);
+  if(bold)t.setTypeface(android.graphics.Typeface.DEFAULT,android.graphics.Typeface.BOLD);
+  return t;
+ }
+ private EditText makeInput(String hint,int inputType){
+  EditText e=new EditText(this);e.setSingleLine(true);e.setHint(hint);e.setHintTextColor(Color.rgb(161,161,170));
+  e.setTextColor(Color.rgb(24,24,27));e.setTextSize(15);e.setInputType(inputType);
+  e.setPadding(dp(16),dp(13),dp(16),dp(13));e.setBackground(shape(Color.WHITE,Color.rgb(228,228,231),12));
+  return e;
+ }
+ private Button makeButton(String label,boolean primary){
+  Button b=new Button(this);b.setText(label);b.setAllCaps(false);b.setTextSize(15);
+  b.setTypeface(android.graphics.Typeface.DEFAULT,android.graphics.Typeface.BOLD);
+  b.setTextColor(primary?Color.WHITE:Color.rgb(39,39,42));
+  b.setBackground(shape(primary?Color.rgb(24,24,27):Color.WHITE,primary?0:Color.rgb(228,228,231),12));
+  b.setMinHeight(dp(50));b.setElevation(0);return b;
+ }
  private void showLogin(){
-  LinearLayout root=new LinearLayout(this); root.setOrientation(1); root.setPadding(40,56,40,28); root.setBackgroundColor(Color.rgb(250,250,250));
-  TextView title=new TextView(this); title.setText("ConTra"); title.setTextSize(30); title.setTextColor(Color.rgb(24,24,27)); title.setGravity(Gravity.CENTER);
-  TextView sub=new TextView(this); sub.setText("Đăng nhập hoặc tạo tài khoản"); sub.setGravity(Gravity.CENTER); sub.setTextColor(Color.GRAY);
-  email=new EditText(this); email.setSingleLine(true); email.setHint("Địa chỉ email"); email.setInputType(33); email.setText(getSharedPreferences(PREFS,0).getString("email",""));
-  password=new EditText(this); password.setSingleLine(true); password.setHint("Mật khẩu (ít nhất 6 ký tự)"); password.setInputType(129);
-  status=new TextView(this); status.setTextColor(Color.rgb(180,35,35)); status.setPadding(0,10,0,10);
-  Button login=new Button(this); login.setText("Đăng nhập"); login.setOnClickListener(v->submit(false));
-  Button signup=new Button(this); signup.setText("Đăng ký"); signup.setOnClickListener(v->submit(true));
-  root.addView(title);root.addView(sub);root.addView(email);root.addView(password);root.addView(status);root.addView(login);root.addView(signup);setContentView(root);
+  ScrollView scroll=new ScrollView(this);scroll.setFillViewport(true);scroll.setBackgroundColor(Color.rgb(244,244,245));
+  LinearLayout page=new LinearLayout(this);page.setOrientation(1);page.setGravity(Gravity.CENTER_HORIZONTAL);
+  page.setPadding(dp(24),dp(42),dp(24),dp(28));scroll.addView(page);
+  TextView mark=makeText("C",25,Color.WHITE,true);mark.setGravity(Gravity.CENTER);
+  mark.setBackground(shape(Color.rgb(24,24,27),0,16));
+  LinearLayout.LayoutParams markLp=new LinearLayout.LayoutParams(dp(54),dp(54));markLp.bottomMargin=dp(22);page.addView(mark,markLp);
+  TextView title=makeText("Chào mừng đến ConTra",25,Color.rgb(24,24,27),true);title.setGravity(Gravity.CENTER);
+  page.addView(title,new LinearLayout.LayoutParams(-1,-2));
+  TextView subtitle=makeText("Đăng nhập để tiếp tục sử dụng tài khoản của bạn",14,Color.rgb(113,113,122),false);
+  subtitle.setGravity(Gravity.CENTER);subtitle.setPadding(0,dp(8),0,dp(26));page.addView(subtitle);
+  LinearLayout card=new LinearLayout(this);card.setOrientation(1);card.setPadding(dp(20),dp(22),dp(20),dp(20));
+  card.setBackground(shape(Color.WHITE,Color.rgb(228,228,231),18));card.setElevation(dp(2));
+  page.addView(card,new LinearLayout.LayoutParams(-1,-2));
+  TextView section=makeText("Tài khoản",18,Color.rgb(24,24,27),true);
+  LinearLayout.LayoutParams sectionLp=new LinearLayout.LayoutParams(-1,-2);sectionLp.bottomMargin=dp(18);card.addView(section,sectionLp);
+  TextView emailLabel=makeText("EMAIL",11,Color.rgb(82,82,91),true);emailLabel.setLetterSpacing(0.06f);
+  card.addView(emailLabel);
+  email=makeInput("Địa chỉ email",33);
+  email.setText(getSharedPreferences(PREFS,0).getString("email",""));
+  LinearLayout.LayoutParams fieldLp=new LinearLayout.LayoutParams(-1,-2);fieldLp.topMargin=dp(8);fieldLp.bottomMargin=dp(16);card.addView(email,fieldLp);
+  TextView passLabel=makeText("MẬT KHẨU",11,Color.rgb(82,82,91),true);passLabel.setLetterSpacing(0.06f);card.addView(passLabel);
+  password=makeInput("Ít nhất 6 ký tự",129);
+  LinearLayout.LayoutParams passLp=new LinearLayout.LayoutParams(-1,-2);passLp.topMargin=dp(8);passLp.bottomMargin=dp(12);card.addView(password,passLp);
+  status=makeText("",13,Color.rgb(185,28,28),false);status.setPadding(0,dp(4),0,dp(12));card.addView(status);
+  Button login=makeButton("Đăng nhập",true);login.setOnClickListener(v->submit(false));
+  card.addView(login,new LinearLayout.LayoutParams(-1,dp(50)));
+  Button signup=makeButton("Tạo tài khoản mới",false);signup.setOnClickListener(v->submit(true));
+  LinearLayout.LayoutParams signupLp=new LinearLayout.LayoutParams(-1,dp(50));signupLp.topMargin=dp(10);card.addView(signup,signupLp);
+  TextView note=makeText("Bảo mật tài khoản · Đồng bộ phiên đăng nhập",12,Color.rgb(113,113,122),false);
+  note.setGravity(Gravity.CENTER);note.setPadding(0,dp(20),0,0);page.addView(note);
+  setContentView(scroll);
  }
  private void submit(boolean create){
   String e=email.getText().toString().trim(),p=password.getText().toString();
