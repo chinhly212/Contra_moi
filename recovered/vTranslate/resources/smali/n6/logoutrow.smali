@@ -25,10 +25,10 @@
     const/4 v12, 0x0
     const-wide/16 v13, 0x0
     const/4 v15, 0x0
-    const/4 v16, 0x0
-    const/4 v17, 0x0
-    const/4 v18, 0x0
-    const/4 v19, 0x0
+    const/16 v16, 0x0
+    const/16 v17, 0x0
+    const/16 v18, 0x0
+    const/16 v19, 0x0
     move-object/from16 v20, p1
     const v21, 0x30d86
     const/16 v22, 0x0
