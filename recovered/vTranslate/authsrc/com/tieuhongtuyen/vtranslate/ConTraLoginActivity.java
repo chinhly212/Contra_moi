@@ -37,7 +37,8 @@ public final class ConTraLoginActivity extends Activity {
  }
 
  private static final String UPDATE_MANIFEST="https://raw.githubusercontent.com/chinhly212/Contra_moi/ui-recovery-inspect/contra-update.json";
- private String pendingUpdateUrl="",pendingUpdateVersion="",pendingUpdateNotes="";
+ private String pendingUpdateUrl="",pendingUpdateVersion="",pendingUpdateNotes="",pendingAnnouncement="";
+ private boolean pendingMaintenance=false;
  private boolean checkRemoteUpdatesBlocking(){
   HttpURLConnection c=null;
   try{
@@ -49,7 +50,10 @@ public final class ConTraLoginActivity extends Activity {
    JSONObject manifest=new JSONObject(out.toString("UTF-8"));
    if(!"com.tieuhongtuyen.vtranslate".equals(manifest.optString("appId")))return false;
    JSONObject values=manifest.optJSONObject("remoteValues");
-   getSharedPreferences(PREFS,0).edit().putString("remoteConfig",values==null?"{}":values.toString()).putLong("remoteConfigFetchedAt",System.currentTimeMillis()).commit();
+   if(values==null)values=new JSONObject();
+   pendingAnnouncement=values.optString("announcement","").trim();
+   pendingMaintenance=values.optBoolean("maintenanceMode",false);
+   getSharedPreferences(PREFS,0).edit().putString("remoteConfig",values.toString()).putLong("remoteConfigFetchedAt",System.currentTimeMillis()).commit();
    int latest=manifest.optInt("versionCode",0), installed;
    if(Build.VERSION.SDK_INT>=28)installed=(int)getPackageManager().getPackageInfo(getPackageName(),0).getLongVersionCode();
    else installed=getPackageManager().getPackageInfo(getPackageName(),0).versionCode;
@@ -237,14 +241,29 @@ public final class ConTraLoginActivity extends Activity {
   new Thread(()->{
    boolean hasUpdate=checkRemoteUpdatesBlocking();
    runOnUiThread(()->{
-    if(hasUpdate&&!isFinishing()&&!isDestroyed()){
-     new AlertDialog.Builder(this).setTitle("Có bản cập nhật ConTra "+pendingUpdateVersion)
-      .setMessage(pendingUpdateNotes+"\\n\\nBạn có muốn tải và cài đặt bản cập nhật không?")
-      .setNegativeButton("Để sau",(d,w)->openAppNow())
-      .setPositiveButton("Cập nhật",(d,w)->downloadUpdate(pendingUpdateUrl,pendingUpdateVersion)).show();
-    }else openAppNow();
+    if(isFinishing()||isDestroyed())return;
+    if(pendingMaintenance){
+     new AlertDialog.Builder(this).setTitle("ConTra đang bảo trì")
+      .setMessage(pendingAnnouncement.isEmpty()?"Ứng dụng tạm thời không khả dụng. Vui lòng thử lại sau.":pendingAnnouncement)
+      .setCancelable(false).setPositiveButton("Đóng",(d,w)->finish()).show();
+     return;
+    }
+    String last=getSharedPreferences(PREFS,0).getString("lastAnnouncementShown","");
+    if(!pendingAnnouncement.isEmpty()&&!pendingAnnouncement.equals(last)){
+     getSharedPreferences(PREFS,0).edit().putString("lastAnnouncementShown",pendingAnnouncement).commit();
+     new AlertDialog.Builder(this).setTitle("Thông báo từ ConTra").setMessage(pendingAnnouncement)
+      .setPositiveButton("Tiếp tục",(d,w)->showUpdatePromptOrLaunch(hasUpdate)).setCancelable(false).show();
+    }else showUpdatePromptOrLaunch(hasUpdate);
    });
   }).start();
+ }
+ private void showUpdatePromptOrLaunch(boolean hasUpdate){
+  if(hasUpdate&&!isFinishing()&&!isDestroyed()){
+   new AlertDialog.Builder(this).setTitle("Có bản cập nhật ConTra "+pendingUpdateVersion)
+    .setMessage(pendingUpdateNotes+"\\n\\nBạn có muốn tải và cài đặt bản cập nhật không?")
+    .setNegativeButton("Để sau",(d,w)->openAppNow())
+    .setPositiveButton("Cập nhật",(d,w)->downloadUpdate(pendingUpdateUrl,pendingUpdateVersion)).show();
+  }else openAppNow();
  }
  private void openAppNow(){android.content.Intent i=new android.content.Intent();i.setClassName(getPackageName(),"com.tieuhongtuyen.vtranslate.MainActivity");i.addFlags(0x10008000);startActivity(i);finish();}
 }
