@@ -88,13 +88,34 @@ public final class ConTraLoginActivity extends Activity {
     DownloadManager dm=(DownloadManager)getSystemService(DOWNLOAD_SERVICE);
     Uri uri=dm.getUriForDownloadedFile(id);
     if(uri==null){Toast.makeText(ConTraLoginActivity.this,"Tải APK thất bại. Hãy thử lại.",Toast.LENGTH_LONG).show();return;}
-    Intent install=new Intent(Intent.ACTION_VIEW).setDataAndType(uri,"application/vnd.android.package-archive");
-    install.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_ACTIVITY_NEW_TASK);
-    try{startActivity(install);}catch(Exception e){Toast.makeText(ConTraLoginActivity.this,"Không mở được trình cài đặt APK.",Toast.LENGTH_LONG).show();}
+    getSharedPreferences(PREFS,0).edit().putString("pendingInstallUri",uri.toString()).commit();
+    launchDownloadedInstaller(uri);
    }
   };
   IntentFilter filter=new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE);
   if(Build.VERSION.SDK_INT>=33)registerReceiver(updateDownloadReceiver,filter,Context.RECEIVER_NOT_EXPORTED);else registerReceiver(updateDownloadReceiver,filter);
+ }
+ private void launchDownloadedInstaller(Uri uri){
+  try{
+   if(Build.VERSION.SDK_INT>=26&&!getPackageManager().canRequestPackageInstalls()){
+    Intent settings=new Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,Uri.parse("package:"+getPackageName()));
+    settings.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+    startActivity(settings);
+    Toast.makeText(this,"Hãy cho phép ConTra cài ứng dụng không rõ nguồn, sau đó quay lại ConTra.",Toast.LENGTH_LONG).show();
+    return;
+   }
+   Intent install=new Intent(Intent.ACTION_VIEW).setDataAndType(uri,"application/vnd.android.package-archive");
+   install.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_ACTIVITY_NEW_TASK);
+   startActivity(install);
+  }catch(Exception e){Toast.makeText(this,"Không mở được trình cài đặt APK: "+e.getMessage(),Toast.LENGTH_LONG).show();}
+ }
+ @Override protected void onResume(){
+  super.onResume();
+  String pending=getSharedPreferences(PREFS,0).getString("pendingInstallUri","");
+  if(!pending.isEmpty()&&Build.VERSION.SDK_INT>=26&&getPackageManager().canRequestPackageInstalls()){
+   getSharedPreferences(PREFS,0).edit().remove("pendingInstallUri").commit();
+   launchDownloadedInstaller(Uri.parse(pending));
+  }
  }
  @Override protected void onDestroy(){
   if(updateDownloadReceiver!=null){try{unregisterReceiver(updateDownloadReceiver);}catch(Exception ignored){}}
