@@ -319,3 +319,15 @@ No subtitle or TTS class has been replaced in the active APK build. This review 
 - Corrected the Vietnamese fallback mapping for `ơ` and `ư` after mapping the recovered character codes exactly: `ơ` (U+01A1) maps to `əː`; `ư` (U+01B0) maps to `y`.
 - Inspected the recovered string helper implementations used by the final punctuation branch. For short outputs ending in `!`, `?`, `,`, `;`, or `:`, the original trims trailing whitespace and appends a period; it does not remove the existing punctuation. Updated the Kotlin port accordingly.
 - Validation-only duplicate class stub for `VieNeuPhonemizer` was removed. CI still has not returned a run for these commits, so compilation remains unverified.
+
+
+## Voice cloning follow-up and WAV reader (2026-12-26)
+
+- Re-inspected the complete recovered `VieNeuVoiceCloner.java`, its continuation class, and the clone package listing.
+- Confirmed the public API takes `Context`, `VieNeuModelManager`, and `VieNeuVoiceCatalog`; `cloneVoiceFromUri(Uri, String?)` is a suspend function returning Kotlin `Result<VieNeuVoice>`.
+- Confirmed ONNX speaker embedding uses a [1, frames, 80] input and returns 256 floats; acoustic-code extraction uses stereo waveform [1, 2, samples], an input length tensor, and reads the returned [1, codebooks, frames] integer tensor.
+- Confirmed PCM conversion is signed little-endian PCM16 divided by 32768.0. The WAV parser searches RIFF/WAVE chunks for `data`; mono uses 2-byte samples and stereo splits interleaved 4-byte frames.
+- Added `recovered/vTranslate/kotlinsrc/com/tieuhongtuyen/vtranslate/core/tts/vieneu/clone/VieNeuWavReader.kt`, a standalone Kotlin WAV reader preserving those PCM conventions. It handles partial InputStream reads and RIFF odd-byte chunk padding safely.
+- BLOCKER: the recovered coroutine worker class `VieNeuVoiceCloner$cloneVoiceFromUri$2` is referenced by the Java decompilation but is absent from the recovered Java source tree. It contains the actual suspend worker body (audio import/temp-file/model validation, inference sequencing, voice naming/catalog save, and Result failure handling). Without its bytecode/Smali or original source, implementing `cloneVoiceFromUri` in Kotlin would require guessing core voice-cloning behavior. Therefore the active Java cloner remains untouched and no production call sites were switched.
+- Reviewed `KaldiFbankExtractor.kt` against the complete Java decompilation: frame sizing, Povey window, pre-emphasis, 512-point FFT, 80 Mel banks, log-energy floor, and per-bin across-frame mean subtraction match the recovered algorithm. Numerical fixture parity and ONNX runtime tests are still pending.
+- No CI run was returned for the WAV reader commit; this Kotlin file is not yet proven by CI or device testing.
