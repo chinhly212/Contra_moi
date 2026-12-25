@@ -209,17 +209,39 @@ public final class ConTraLoginActivity extends Activity {
   String e=email.getText().toString().trim(),p=password.getText().toString();
   if(e.isEmpty()||p.length()<6){status.setText("Nhập email hợp lệ và mật khẩu từ 6 ký tự.");return;}
   if(key.isEmpty()){status.setText("Thiếu cấu hình Firebase.");return;}
-  status.setText("Đang xác thực tài khoản...");
+  status.setText("Đang xác thực Supabase...");
   new Thread(()->{try{
-   JSONObject data=new JSONObject().put("email",e).put("password",p).put("returnSecureToken",true);
-   // Firebase remains the device-lock identity during the Supabase migration.
-   JSONObject firebase=post(create?"accounts:signUp":"accounts:signInWithPassword",data);
-   claimDevice(firebase.getString("localId"),firebase.getString("idToken"));
+   // Authenticate with Supabase first. Do not create a Firebase account or device lock
+   // until Supabase has issued a real session.
    JSONObject supabase=authenticateSupabase(e,p,create);
+   statusOnUi("Đang đồng bộ tài khoản và kiểm tra thiết bị...");
+   JSONObject firebase=authenticateFirebase(e,p);
+   claimDevice(firebase.getString("localId"),firebase.getString("idToken"));
    saveSession(firebase,e,create?"Đăng ký":"Đăng nhập");
    saveSupabaseSession(supabase);
    runOnUiThread(this::openApp);
   }catch(Exception ex){String m=ex.getMessage()==null?"Không thể xác thực tài khoản.":ex.getMessage();runOnUiThread(()->status.setText(m));}}).start();
+ }
+ private void statusOnUi(String message){runOnUiThread(()->{if(status!=null)status.setText(message);});}
+ private JSONObject authenticateFirebase(String emailAddress,String pass)throws Exception{
+  JSONObject body=new JSONObject().put("email",emailAddress).put("password",pass).put("returnSecureToken",true);
+  try{return post("accounts:signInWithPassword",body);}
+  catch(IOException loginError){
+   String message=loginError.getMessage()==null?"":loginError.getMessage();
+   // Supabase has already verified the password. If this is a newly migrated
+   // Supabase user with no Firebase identity yet, create the Firebase identity now.
+   if(message.contains("Tài khoản Firebase chưa tồn tại.")||message.contains("Email hoặc mật khẩu không đúng.")){
+    try{return post("accounts:signUp",body);}
+    catch(IOException signupError){
+     String signupMessage=signupError.getMessage()==null?"":signupError.getMessage();
+     if(signupMessage.contains("Email này đã được đăng ký.")){
+      throw new IOException("Tài khoản Firebase đã tồn tại nhưng mật khẩu chưa đồng bộ. Không thể tạo khóa thiết bị an toàn.");
+     }
+     throw signupError;
+    }
+   }
+   throw loginError;
+  }
  }
  private JSONObject authenticateSupabase(String emailAddress,String pass,boolean create)throws Exception{
   JSONObject body=new JSONObject().put("email",emailAddress).put("password",pass);
@@ -261,7 +283,7 @@ public final class ConTraLoginActivity extends Activity {
    throw new IOException("Supabase: "+error);
   }
   if(!response.has("access_token")){
-   throw new IOException("Supabase chưa cấp phiên đăng nhập. Hãy kiểm tra cài đặt xác nhận email trong Supabase Auth.");
+   throw new IOException("Supabase đã nhận đăng ký nhưng chưa cấp phiên. Hãy mở email để xác nhận tài khoản, sau đó quay lại đăng nhập.");
   }
   return response;
  }
@@ -358,7 +380,8 @@ public final class ConTraLoginActivity extends Activity {
  }
  private String friendly(String e){
   if(e.contains("EMAIL_EXISTS"))return "Email này đã được đăng ký.";
-  if(e.contains("EMAIL_NOT_FOUND")||e.contains("INVALID_PASSWORD")||e.contains("INVALID_LOGIN_CREDENTIALS"))return "Email hoặc mật khẩu không đúng.";
+  if(e.contains("EMAIL_NOT_FOUND"))return "Tài khoản Firebase chưa tồn tại.";
+  if(e.contains("INVALID_PASSWORD")||e.contains("INVALID_LOGIN_CREDENTIALS"))return "Email hoặc mật khẩu không đúng.";
   if(e.contains("WEAK_PASSWORD"))return "Mật khẩu cần ít nhất 6 ký tự.";
   if(e.contains("INVALID_EMAIL"))return "Email không hợp lệ.";
   if(e.contains("TOO_MANY_ATTEMPTS"))return "Thử quá nhiều lần. Hãy thử lại sau.";
