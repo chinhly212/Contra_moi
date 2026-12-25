@@ -7401,8 +7401,9 @@
     .line 3162
     invoke-static {v0, v4}, Lo6/ua;->a(La1/p;Lo0/q;)V
 
+    move-object/from16 v1, p0
     const/4 v0, 0x6
-    invoke-static {p0, v4, v0}, Ln6/logoutrow;->a(Lfb/j0;Lo0/q;I)V
+    invoke-static {v1, v4, v0}, Ln6/logoutrow;->a(Lfb/j0;Lo0/q;I)V
 
     .line 3163
     .line 3164
