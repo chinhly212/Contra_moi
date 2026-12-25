@@ -202,7 +202,7 @@ class VieNeuVoiceCatalog(private val modelManager: VieNeuModelManager) {
         val iterator = voicesMap.entries.iterator()
         while (iterator.hasNext()) {
             val voice = iterator.next().value
-            if (voice.name == name && (voice.region == "Clone" || voice.id.startsWith("clone_"))) {
+            if (voice.name.equals(name, ignoreCase = true) && (voice.region == "Clone" || voice.id.startsWith("clone_"))) {
                 iterator.remove()
             }
         }
