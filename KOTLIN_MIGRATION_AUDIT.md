@@ -290,3 +290,14 @@ No subtitle or TTS class has been replaced in the active APK build. This review 
 - JADX output contains suspicious Media3 constant references in the fallback mapper (e.g. constants whose field names do not describe IPA symbols), and duplicated switch blocks. These must be resolved against the actual constant values / DEX before porting; blindly translating those field names to guessed phonemes risks corrupting pronunciation.
 - No Kotlin replacement was created for this class in this step. Keep the Java class active until the fallback mapping and exact 130-entry dictionary are independently verified.
 - Corrected `VieNeuModelManager.kt` suspend API signatures to return `String` (rather than `Result<String>`) so they match the recovered Kotlin API's suspend return type and preserve exception propagation. Java source remains unchanged and Kotlin manager remains unwired. This change requires CI confirmation and JVM signature/call-site review.
+
+
+## VieNeuPhonemizer Kotlin draft (2026-12-26)
+
+- Added `recovered/vTranslate/kotlinsrc/com/tieuhongtuyen/vtranslate/core/tts/vieneu/VieNeuPhonemizer.kt` as a Kotlin restoration draft.
+- Copied all 130 common-word IPA entries directly from the recovered Java source, resolving the three decompiler aliases to the literal keys `video`, `audio`, and `share`.
+- Restored the two dictionary sources, model-directory-first Vietnamese G2P JSON loading with assets fallback, English CMU IPA dictionary loading, normalization, tokenization, special AI/letter cases, dictionary precedence, fallback grapheme mapping, and terminal punctuation handling.
+- Resolved the decompiled Media3 constant references by their literal constant values in the fallback map: SS=`ss`, OBJECT_TYPE_INIT_SEGMENT=`i`, STREAMING_FORMAT_HLS=`hls`, STREAM_TYPE_LIVE=`l`. These are retained as literal strings so the Kotlin source does not depend on irrelevant Media3 symbols.
+- Corrected the Unicode token regex to use Kotlin's escaped regex form for Unicode letter/number properties.
+- IMPORTANT: this is not yet certified behavior-equivalent. The decompiled Java's obfuscated trim/regex helper behavior and punctuation edge cases still need fixture comparison; the IPA fallback must be checked against constant values from the exact bundled Media3 version; the Java/Kotlin JVM ABI and constructor injection path have not been checked. Do not switch production call sites or remove Java.
+- No successful CI result was returned for the new phonemizer commits. Run the Kotlin validation workflow and add real input/output fixtures from the original Java implementation before treating this as complete.
