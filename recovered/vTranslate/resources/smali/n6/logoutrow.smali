@@ -3,7 +3,7 @@
 .source "ConTraLogoutRow.java"
 
 .method public static a(Lfb/j0;Lo0/q;I)V
-    .locals 24
+    .locals 22
 
     move-object/from16 v0, p0
     iget-object v0, v0, Lfb/j0;->l:Landroid/content/Context;
