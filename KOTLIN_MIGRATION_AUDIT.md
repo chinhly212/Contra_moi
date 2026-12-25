@@ -181,3 +181,15 @@ No subtitle or TTS class has been replaced in the active APK build. This review 
 - Arrays are retained by reference; no defensive copies or tensor transformations are introduced.
 - The Kotlin validation workflow now watches `recovered/vTranslate/kotlinsrc/**/*.kt` in addition to the login Kotlin source and validation project.
 - Source is not yet integrated into the APK. No successful CI compile or device test has been observed. The recovered Java remains untouched.
+
+
+## Third Kotlin source migration slice (2026-12-26)
+
+### NpyStreamReader
+
+- Added `recovered/vTranslate/kotlinsrc/com/tieuhongtuyen/vtranslate/core/tts/vieneu/NpyStreamReader.kt` as a Kotlin `object`, preserving the singleton-style `INSTANCE` access expected from Kotlin callers and the `read(InputStream)` entry point.
+- Ported the recovered NPY parsing flow: 10-byte prefix, magic validation, version-1 and extended header-length handling, shape extraction, integer element-count calculation, fixed 32 KiB buffer and little-endian float32 decoding.
+- Retained Vietnamese error messages and the original behavior of stopping when the float payload ends before the expected element count; this migration does not introduce stricter validation or reinterpret the tensor.
+- Corrected the shape-header regex to match both single-quoted and double-quoted NPY dictionary keys.
+- `VieNeuNormalizer` remains Java for now. Its recovered body delegates to obfuscated dependency `AbstractC7200o.m9798d(text, EnumC7197l.f20202s)`; the exact normalization pattern and enum semantics must be resolved before replacing it. A guessed regex or generic Unicode normalizer would risk changing Vietnamese pronunciation.
+- No Java source was removed or edited. The Kotlin files are not yet wired into the APK build or device-tested. CI status must be checked separately before claiming compilation.
