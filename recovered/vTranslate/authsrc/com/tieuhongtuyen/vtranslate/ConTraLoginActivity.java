@@ -207,11 +207,11 @@ public final class ConTraLoginActivity extends Activity {
   String e=email.getText().toString().trim(),p=password.getText().toString();
   if(e.isEmpty()||p.length()<6){status.setText("Nhập email hợp lệ và mật khẩu từ 6 ký tự.");return;}
   if(key.isEmpty()){status.setText("Thiếu cấu hình Firebase.");return;}
-  status.setText("Đang xác thực tài khoản...");
+  status.setText(create?"Đang tạo tài khoản...":"Đang đăng nhập...");
   new Thread(()->{try{
-   // Email/password authentication is handled by Firebase only.
-   // No email-verification link or OTP is required. Device binding is checked after authentication.
-   JSONObject firebase=authenticateFirebase(e,p);
+   // Keep registration and login separate: never turn a failed login into an implicit signup.
+   JSONObject body=new JSONObject().put("email",e).put("password",p).put("returnSecureToken",true);
+   JSONObject firebase=post(create?"accounts:signUp":"accounts:signInWithPassword",body);
    statusOnUi("Đang kiểm tra thiết bị đã liên kết...");
    claimDevice(firebase.getString("localId"),firebase.getString("idToken"));
    saveSession(firebase,e,create?"Đăng ký":"Đăng nhập");
@@ -219,26 +219,7 @@ public final class ConTraLoginActivity extends Activity {
   }catch(Exception ex){String m=ex.getMessage()==null?"Không thể xác thực tài khoản.":ex.getMessage();runOnUiThread(()->status.setText(m));}}).start();
  }
  private void statusOnUi(String message){runOnUiThread(()->{if(status!=null)status.setText(message);});}
- private JSONObject authenticateFirebase(String emailAddress,String pass)throws Exception{
-  JSONObject body=new JSONObject().put("email",emailAddress).put("password",pass).put("returnSecureToken",true);
-  try{return post("accounts:signInWithPassword",body);}
-  catch(IOException loginError){
-   String message=loginError.getMessage()==null?"":loginError.getMessage();
-   // Supabase has already verified the password. If this is a newly migrated
-   // Supabase user with no Firebase identity yet, create the Firebase identity now.
-   if(message.contains("Tài khoản Firebase chưa tồn tại.")||message.contains("Email hoặc mật khẩu không đúng.")){
-    try{return post("accounts:signUp",body);}
-    catch(IOException signupError){
-     String signupMessage=signupError.getMessage()==null?"":signupError.getMessage();
-     if(signupMessage.contains("Email này đã được đăng ký.")){
-      throw new IOException("Tài khoản Firebase đã tồn tại nhưng mật khẩu chưa đồng bộ. Không thể tạo khóa thiết bị an toàn.");
-     }
-     throw signupError;
-    }
-   }
-   throw loginError;
-  }
- }
+
  // Restore the Firebase session and re-check the existing one-device lock.
  private void restoreSession(String token,String refreshToken){
   try{
