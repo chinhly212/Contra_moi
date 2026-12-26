@@ -436,37 +436,6 @@
     .line 208
     .line 209
     .line 210
-    new-instance v0, Lya/b;
-
-    .line 211
-    .line 212
-    const/4 v1, 0x6
-
-    .line 213
-    invoke-direct {v0, v3, v1}, Lya/b;-><init>(Lf4/y;I)V
-
-    .line 214
-    .line 215
-    .line 216
-    new-instance v1, Lw0/a;
-
-    .line 217
-    .line 218
-    const v3, -0x12080fb8
-
-    .line 219
-    .line 220
-    .line 221
-    invoke-direct {v1, v3, v0, v4}, Lw0/a;-><init>(ILjava/lang/Object;Z)V
-
-    .line 222
-    .line 223
-    .line 224
-    const-string v0, "sassy_assistant"
-
-    .line 225
-    .line 226
-    invoke-static {p1, v0, v1}, Ln6/y9;->c(Lf4/w;Ljava/lang/String;Lw0/a;)V
 
     .line 227
     .line 228
