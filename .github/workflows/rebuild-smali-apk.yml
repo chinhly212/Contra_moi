@@ -52,12 +52,32 @@ jobs:
 
       - name: Pin integrity check to permanent release certificate
         shell: bash
+        env:
+          CONTRA_STORE_PASSWORD: ${{ secrets.CONTRA_STORE_PASSWORD }}
+          CONTRA_KEY_ALIAS: ${{ secrets.CONTRA_KEY_ALIAS }}
         run: |
           set -euo pipefail
           SMALI="recovered/vTranslate/resources/smali/com/tieuhongtuyen/vtranslate/MainActivity.smali"
           OLD_PIN="vrb5ZrwQ5d8pGl5fVmRMoIit4n6PV3Z6IYO7unJwzpQ="
-          NEW_PIN="1ZF8Y2de7Qq9keSxOx2XKvoe9w67gR5DeXNpncRl7w0="
-          python3 - "$SMALI" "$OLD_PIN" "$NEW_PIN" <<'PY'
+          test -n "$CONTRA_STORE_PASSWORD"
+          test -n "$CONTRA_KEY_ALIAS"
+          keytool -exportcert \
+            -keystore "$RUNNER_TEMP/contra-release.jks" \
+            -alias "$CONTRA_KEY_ALIAS" \
+            -storepass "$CONTRA_STORE_PASSWORD" \
+            -file "$RUNNER_TEMP/contra-release-cert.der"
+          python3 - "$RUNNER_TEMP/contra-release-cert.der" "$GITHUB_ENV" <<'PY'
+          import base64, hashlib, pathlib, sys
+          cert = pathlib.Path(sys.argv[1]).read_bytes()
+          digest = hashlib.sha256(cert).digest()
+          b64 = base64.b64encode(digest).decode("ascii")
+          hex_digest = digest.hex()
+          with open(sys.argv[2], "a", encoding="utf-8") as env:
+              env.write(f"RELEASE_CERT_SHA256_B64={b64}\\n")
+              env.write(f"RELEASE_CERT_SHA256_HEX={hex_digest}\\n")
+          print("Release certificate SHA-256:", hex_digest)
+          PY
+          python3 - "$SMALI" "$OLD_PIN" "$RELEASE_CERT_SHA256_B64" <<'PY'
           import pathlib, sys
           path = pathlib.Path(sys.argv[1])
           old, new = sys.argv[2], sys.argv[3]
@@ -69,7 +89,7 @@ jobs:
           check = path.read_text(encoding="utf-8")
           if check.count(new) != 1 or old in check:
               raise SystemExit("Certificate pin replacement verification failed")
-          print("Pinned integrity check to the permanent ConTra release certificate.")
+          print("Runtime integrity pin now matches the release keystore certificate.")
           PY
 
       - name: Rebuild APK from decoded Smali and resources
@@ -145,7 +165,7 @@ jobs:
             --out "$RUNNER_TEMP/ConTra-release.apk" \
             "$RUNNER_TEMP/contra-aligned.apk"
           "$BT/apksigner" verify --verbose --print-certs "$RUNNER_TEMP/ConTra-release.apk" | tee "$RUNNER_TEMP/signature-report.txt"
-          grep -Fi "d5917c63675eed0abd91e4b1a31d972afa1ef70e3b811e437973699dc465ef0d" "$RUNNER_TEMP/signature-report.txt"
+          grep -Fi "$RELEASE_CERT_SHA256_HEX" "$RUNNER_TEMP/signature-report.txt"
 
       - name: Upload release APK and reports
         uses: actions/upload-artifact@v4
