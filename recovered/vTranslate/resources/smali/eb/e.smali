@@ -77,6 +77,12 @@
 .method public final invoke()Ljava/lang/Object;
     .locals 25
 
+    move-object/from16 v0, p0
+
+    iget v1, v0, Leb/e;->p:I
+
+    packed-switch v1, :pswitch_data_0
+
     sget-object v1, Lsb/d0;->a:Lsb/d0;
     return-object v1
 
