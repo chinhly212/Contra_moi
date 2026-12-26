@@ -124,8 +124,8 @@ jobs:
           AAPT="$ANDROID_HOME/build-tools/35.0.0/aapt"
           "$AAPT" dump badging "$RUNNER_TEMP/contra-unsigned.apk" | tee "$RUNNER_TEMP/badging.txt"
           grep -F "package: name='com.tieuhongtuyen.vtranslate'" "$RUNNER_TEMP/badging.txt"
-          grep -F "versionCode='80'" "$RUNNER_TEMP/badging.txt"
-          grep -F "versionName='8.5'" "$RUNNER_TEMP/badging.txt"
+          grep -F "versionCode='81'" "$RUNNER_TEMP/badging.txt"
+          grep -F "versionName='8.6'" "$RUNNER_TEMP/badging.txt"
 
       - name: Validate rebuilt APK structure before signing
         shell: bash
@@ -188,12 +188,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          TAG="v8.5"
+          TAG="v8.6"
           gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
             gh release create "$TAG" "$RUNNER_TEMP/ConTra-release.apk" \
               --repo "$GITHUB_REPOSITORY" \
-              --title "ConTra 8.5" \
-              --notes "ConTra 8.5 (versionCode 80): sửa khởi chạy tự động bộ kiểm tra cập nhật trong ứng dụng; giữ nguyên hộp thoại ngày phát hành và changelog."
+              --title "ConTra 8.6" \
+              --notes "ConTra 8.6 (versionCode 81): phát hành bản cập nhật mới qua bộ cập nhật tích hợp trong ứng dụng."
           gh release upload "$TAG" "$RUNNER_TEMP/ConTra-release.apk" \
             --repo "$GITHUB_REPOSITORY" --clobber
           echo "Published: https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/ConTra-release.apk"
@@ -221,11 +221,11 @@ jobs:
             databaseURL: 'https://contra-a8809-default-rtdb.asia-southeast1.firebasedatabase.app'
           });
           const version = {
-            version_code: 80,
-            version_name: '8.5',
+            version_code: 81,
+            version_name: '8.6',
             release_date: '2026-12-26',
-            download_url: 'https://github.com/chinhly212/Contra_moi/releases/download/v8.5/ConTra-release.apk',
-            changelog: 'ConTra 8.5: sửa tự động kiểm tra bản cập nhật khi mở ứng dụng; hiển thị ngày phát hành và nội dung thay đổi từ Firebase.'
+            download_url: 'https://github.com/chinhly212/Contra_moi/releases/download/v8.6/ConTra-release.apk',
+            changelog: 'ConTra 8.6: bản cập nhật mới; phân phối trực tiếp qua bộ cập nhật tích hợp trong ứng dụng.'
           };
           (async () => {
             try {
