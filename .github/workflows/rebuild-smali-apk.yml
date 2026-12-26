@@ -208,10 +208,11 @@ jobs:
           npm init -y >/dev/null
           npm install --no-audit --no-fund firebase-admin
           node <<'NODE'
-          const admin = require('firebase-admin');
+          const { initializeApp, cert } = require('firebase-admin/app');
+          const { getDatabase } = require('firebase-admin/database');
           const serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_JSON);
-          admin.initializeApp({
-            credential: admin.credential.cert(serviceAccount),
+          const app = initializeApp({
+            credential: cert(serviceAccount),
             databaseURL: 'https://contra-a8809-default-rtdb.asia-southeast1.firebasedatabase.app'
           });
           const version = {
@@ -221,7 +222,15 @@ jobs:
             download_url: 'https://github.com/chinhly212/Contra_moi/releases/download/v8.3/ConTra-release.apk',
             changelog: 'ConTra 8.3: cập nhật bản phát hành và tích hợp cơ chế phát hành phiên bản qua GitHub Releases.'
           };
-          admin.database().ref('app_version').set(version)
-            .then(() => { console.log('Firebase app_version updated:', JSON.stringify(version)); return admin.app().delete(); })
-            .catch(async error => { console.error(error); await admin.app().delete(); process.exit(1); });
+          (async () => {
+            try {
+              await getDatabase(app).ref('app_version').set(version);
+              console.log('Firebase app_version updated:', JSON.stringify(version));
+            } finally {
+              await app.delete();
+            }
+          })().catch(error => {
+            console.error(error);
+            process.exitCode = 1;
+          });
           NODE
