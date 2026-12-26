@@ -34,7 +34,7 @@ jobs:
 
       - name: Publish GitHub Release v8.8
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GH_RELEASE_TOKEN }}
         run: |
           set -euo pipefail
           gh release create v8.8 "${{ steps.apk.outputs.path }}#ConTra-release.apk" \
