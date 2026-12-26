@@ -8,6 +8,8 @@ import android.widget.*;
 import android.graphics.Color;
 import org.json.JSONObject;
 import java.io.*;
+import android.content.ClipboardManager;
+import android.content.ClipData;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
@@ -15,12 +17,37 @@ import java.nio.charset.StandardCharsets;
 public final class ConTraLoginActivity extends Activity {
  private static final String PREFS="contra_auth", BASE="https://identitytoolkit.googleapis.com/v1/";
  private EditText email,password; private TextView status; private String key, databaseUrl;
+ private static boolean crashHandlerInstalled;
+ private static final String CRASH_FILE="contra_crash_report.txt";
+ private void installCrashHandler(){
+  if(crashHandlerInstalled)return;
+  crashHandlerInstalled=true;
+  Thread.UncaughtExceptionHandler previous=Thread.getDefaultUncaughtExceptionHandler();
+  Thread.setDefaultUncaughtExceptionHandler((thread,error)->{
+   try{
+    StringWriter writer=new StringWriter();error.printStackTrace(new PrintWriter(writer));
+    String report="ConTra crash report\\nThread: "+thread.getName()+"\\n"+writer.toString();
+    report=report.replaceAll("AIza[0-9A-Za-z_-]{30,}","[REDACTED_API_KEY]");
+    report=report.replaceAll("(?i)(auth=)[^&\\s]+","$1[REDACTED]");
+    try(FileOutputStream out=openFileOutput(CRASH_FILE,MODE_PRIVATE)){out.write(report.getBytes(StandardCharsets.UTF_8));}
+   }catch(Throwable ignored){}
+   if(previous!=null)previous.uncaughtException(thread,error);
+  });
+ }
+ private String readCrashReport(){
+  try(FileInputStream in=openFileInput(CRASH_FILE);ByteArrayOutputStream out=new ByteArrayOutputStream()){
+   byte[] b=new byte[2048];int n;while((n=in.read(b))!=-1)out.write(b,0,n);return out.toString("UTF-8");
+  }catch(Exception e){return "";}
+ }
  @Override public void onCreate(Bundle b){
+  installCrashHandler();
   super.onCreate(b);
   getWindow().setStatusBarColor(Color.WHITE); getWindow().setNavigationBarColor(Color.WHITE);
   getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
   int id=getResources().getIdentifier("google_api_key","string",getPackageName()); key=id==0?"":getString(id);
   int dbid=getResources().getIdentifier("firebase_database_url","string",getPackageName()); databaseUrl=dbid==0?"":getString(dbid);
+  String crashReport=readCrashReport();
+  if(!crashReport.isEmpty()){showLogin();return;}
   String token=getSharedPreferences(PREFS,0).getString("idToken","");
   if(!token.isEmpty()) new Thread(()->{
    try{JSONObject r=post("accounts:lookup",new JSONObject().put("idToken",token)); if(r.optJSONArray("users")!=null&&r.getJSONArray("users").length()>0){String uid=r.getJSONArray("users").getJSONObject(0).getString("localId");claimDevice(uid,token);runOnUiThread(this::openApp);return;}}catch(Exception ignored){}
@@ -37,7 +64,17 @@ public final class ConTraLoginActivity extends Activity {
   status=new TextView(this); status.setTextColor(Color.rgb(180,35,35)); status.setPadding(0,10,0,10);
   Button login=new Button(this); login.setText("Đăng nhập"); login.setOnClickListener(v->submit(false));
   Button signup=new Button(this); signup.setText("Đăng ký"); signup.setOnClickListener(v->submit(true));
-  root.addView(title);root.addView(sub);root.addView(email);root.addView(password);root.addView(status);root.addView(login);root.addView(signup);setContentView(root);
+  root.addView(title);root.addView(sub);root.addView(email);root.addView(password);root.addView(status);root.addView(login);root.addView(signup);
+  String crash=readCrashReport();
+  if(!crash.isEmpty()){
+   TextView notice=new TextView(this);notice.setText("Phát hiện ứng dụng đã văng ở lần chạy trước. Báo cáo lỗi đã được lưu trên thiết bị.");notice.setTextColor(Color.rgb(180,35,35));notice.setPadding(0,18,0,8);root.addView(notice);
+   Button copy=new Button(this);copy.setText("Sao chép báo cáo lỗi");
+   copy.setOnClickListener(v->{String report=readCrashReport();ClipboardManager cm=(ClipboardManager)getSystemService(CLIPBOARD_SERVICE);if(cm!=null){cm.setPrimaryClip(ClipData.newPlainText("ConTra crash report",report));status.setText("Đã sao chép báo cáo. Hãy gửi toàn bộ nội dung báo cáo.");}});
+   Button clear=new Button(this);clear.setText("Xóa báo cáo lỗi");
+   clear.setOnClickListener(v->{deleteFile(CRASH_FILE);status.setText("Đã xóa báo cáo. Có thể thử đăng nhập lại.");});
+   root.addView(copy);root.addView(clear);
+  }
+  setContentView(root);
  }
  private void submit(boolean create){
   String e=email.getText().toString().trim(),p=password.getText().toString();
