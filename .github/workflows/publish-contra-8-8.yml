@@ -1,6 +1,7 @@
 name: Publish verified ConTra 8.8 build
 
 on:
+  workflow_dispatch:
   push:
     paths:
       - '.github/workflows/publish-contra-8-8.yml'
