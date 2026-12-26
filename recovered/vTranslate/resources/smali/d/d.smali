@@ -565,7 +565,7 @@
     .line 280
     .line 281
     .line 282
-    const-string v1, "vTranslate \u0111ang t\u1ea3i file c\u1eadp nh\u1eadt..."
+    const-string v1, "ConTra \u0111ang t\u1ea3i file c\u1eadp nh\u1eadt..."
 
     .line 283
     .line 284
