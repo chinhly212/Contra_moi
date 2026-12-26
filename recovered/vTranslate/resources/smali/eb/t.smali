@@ -124,7 +124,7 @@
 
     .line 39
     :pswitch_2
-    const-string v0, "https://www.tiktok.com/@tiu.hng.tuyn"
+    const-string v0, "https://www.tiktok.com/@tyty_99_4"
 
     .line 40
     .line 41
