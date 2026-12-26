@@ -56,7 +56,7 @@ jobs:
           set -euo pipefail
           SMALI="recovered/vTranslate/resources/smali/com/tieuhongtuyen/vtranslate/MainActivity.smali"
           OLD_PIN="vrb5ZrwQ5d8pGl5fVmRMoIit4n6PV3Z6IYO7unJwzpQ="
-          NEW_PIN="1ZF8Y2de7Qq9keSxOx2XKvoe9w47gR5DeXNpncRl7w0="
+          NEW_PIN="1ZF8Y2de7Qq9keSxox2XKvoe9w47gR5DeXNpncRl7w0="
           python3 - "$SMALI" "$OLD_PIN" "$NEW_PIN" <<'PY'
           import pathlib, sys
           path = pathlib.Path(sys.argv[1])
