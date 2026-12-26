@@ -62,6 +62,7 @@ jobs:
           test -n "$RELEASE_KEYSTORE_PASSWORD"
           test -n "$RELEASE_KEY_ALIAS"
           keytool -exportcert \
+            -storetype JKS \
             -keystore "$RUNNER_TEMP/contra-release.jks" \
             -alias "$RELEASE_KEY_ALIAS" \
             -storepass "$RELEASE_KEYSTORE_PASSWORD" \
