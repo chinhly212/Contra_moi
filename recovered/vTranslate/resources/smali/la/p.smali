@@ -158,7 +158,7 @@
 
     .line 33
     .line 34
-    const/4 v6, 0x2
+    const/4 v6, 0x1
 
     .line 35
     const/16 v21, 0x3
