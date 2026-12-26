@@ -4017,7 +4017,7 @@
     .line 1970
     .line 1971
     .line 1972
-    const-string v48, "Tiktok support: @tiu.hng.tuyn"
+    const-string v48, "Tiktok support: @tyty_99_4"
 
     .line 1973
     .line 1974
