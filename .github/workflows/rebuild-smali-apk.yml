@@ -93,11 +93,13 @@ jobs:
             -classpath "$ANDROID_HOME/platforms/android-35/android.jar" \
             -d "$RUNNER_TEMP/contra-auth/classes" \
             recovered/vTranslate/authsrc/com/tieuhongtuyen/vtranslate/ConTraLoginActivity.java
+          mapfile -t AUTH_CLASS_FILES < <(find "$RUNNER_TEMP/contra-auth/classes" -type f -name '*.class' -print | sort)
+          test "${#AUTH_CLASS_FILES[@]}" -gt 0
           "$ANDROID_HOME/build-tools/35.0.0/d8" \
             --lib "$ANDROID_HOME/platforms/android-35/android.jar" \
             --min-api 26 \
             --output "$RUNNER_TEMP/contra-auth/dex" \
-            "$RUNNER_TEMP/contra-auth/classes/com/tieuhongtuyen/vtranslate/ConTraLoginActivity.class"
+            "${AUTH_CLASS_FILES[@]}"
           python3 - "$RUNNER_TEMP/contra-unsigned.apk" "$RUNNER_TEMP/contra-auth/dex/classes.dex" <<'PY'
           import re, sys, zipfile
           apk, dex = sys.argv[1:]
