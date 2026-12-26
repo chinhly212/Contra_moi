@@ -295,41 +295,6 @@
     .line 129
     .line 130
     .line 131
-    new-instance v0, Landroid/os/Handler;
-
-    .line 132
-    .line 133
-    invoke-static {}, Landroid/os/Looper;->getMainLooper()Landroid/os/Looper;
-
-    .line 134
-    .line 135
-    .line 136
-    move-result-object v3
-
-    .line 137
-    invoke-direct {v0, v3}, Landroid/os/Handler;-><init>(Landroid/os/Looper;)V
-
-    .line 138
-    .line 139
-    .line 140
-    new-instance v3, Landroidx/media3/common/p;
-
-    .line 141
-    .line 142
-    const/16 v6, 0xd
-
-    .line 143
-    .line 144
-    invoke-direct {v3, v5, v6, v1}, Landroidx/media3/common/p;-><init>(Ljava/lang/Object;ILjava/lang/Object;)V
-
-    .line 145
-    .line 146
-    .line 147
-    const-wide/16 v5, 0xbb8
-
-    .line 148
-    .line 149
-    invoke-virtual {v0, v3, v5, v6}, Landroid/os/Handler;->postDelayed(Ljava/lang/Runnable;J)Z
     :try_end_0
     .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
 
