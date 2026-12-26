@@ -61,8 +61,23 @@ jobs:
           OLD_PIN="vrb5ZrwQ5d8pGl5fVmRMoIit4n6PV3Z6IYO7unJwzpQ="
           test -n "$RELEASE_KEYSTORE_PASSWORD"
           test -n "$RELEASE_KEY_ALIAS"
+          STORE_TYPE=""
+          for candidate in JKS PKCS12; do
+            if keytool -list -storetype "$candidate" \
+              -keystore "$RUNNER_TEMP/contra-release.jks" \
+              -storepass "$RELEASE_KEYSTORE_PASSWORD" >/dev/null 2>&1; then
+              STORE_TYPE="$candidate"
+              break
+            fi
+          done
+          if [ -z "$STORE_TYPE" ]; then
+            echo "Keystore is neither readable JKS nor PKCS12 with the configured password."
+            exit 1
+          fi
+          echo "RELEASE_KEYSTORE_TYPE=$STORE_TYPE" >> "$GITHUB_ENV"
+          echo "Detected release keystore type: $STORE_TYPE"
           keytool -exportcert \
-            -storetype JKS \
+            -storetype "$STORE_TYPE" \
             -keystore "$RUNNER_TEMP/contra-release.jks" \
             -alias "$RELEASE_KEY_ALIAS" \
             -storepass "$RELEASE_KEYSTORE_PASSWORD" \
@@ -160,6 +175,7 @@ jobs:
           "$BT/zipalign" -f -p 4 "$RUNNER_TEMP/contra-unsigned.apk" "$RUNNER_TEMP/contra-aligned.apk"
           "$BT/apksigner" sign \
             --ks "$RUNNER_TEMP/contra-release.jks" \
+            --ks-type "$RELEASE_KEYSTORE_TYPE" \
             --ks-key-alias "$RELEASE_KEY_ALIAS" \
             --ks-pass env:RELEASE_KEYSTORE_PASSWORD \
             --key-pass env:RELEASE_KEY_PASSWORD \
