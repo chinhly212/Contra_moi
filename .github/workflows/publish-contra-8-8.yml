@@ -1,0 +1,44 @@
+name: Publish verified ConTra 8.8 build
+
+on:
+  push:
+    paths:
+      - '.github/workflows/publish-contra-8-8.yml'
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download verified build artifact from run 51950728468
+        uses: actions/download-artifact@v4
+        with:
+          name: ConTra-test-apk
+          path: dist
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: 51950728468
+
+      - name: Verify APK exists
+        id: apk
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="$(find dist -type f -name '*.apk' -print -quit)"
+          test -n "$APK"
+          echo "path=$APK" >> "$GITHUB_OUTPUT"
+          ls -lh "$APK"
+
+      - name: Publish GitHub Release v8.8
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          gh release create v8.8 "${{ steps.apk.outputs.path }}#ConTra-release.apk" \
+            --repo "${{ github.repository }}" \
+            --target 5eee0baa998717cb5f7f89f5dab08b5ea4b3503e \
+            --title "ConTra 8.8" \
+            --notes "ConTra 8.8 (versionCode 83). Bản dựng đã qua kiểm tra cấu trúc APK và chữ ký phát hành."
