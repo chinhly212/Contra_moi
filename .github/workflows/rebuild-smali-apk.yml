@@ -1,8 +1,14 @@
-name: Build ConTra release APK (fixed signing key)
+name: Build ConTra APK (test by default)
 # Rebuild after the email/password-only login change.
 
 on:
   workflow_dispatch:
+    inputs:
+      publish_release:
+        description: "Publish to GitHub Release v8.7 and update Firebase app_version (only after explicit release approval)"
+        required: true
+        type: boolean
+        default: false
   push:
     paths:
       - 'recovered/vTranslate/authsrc/**'
@@ -12,7 +18,7 @@ on:
 permissions:
   contents: write
 
-# Serialize builds so concurrent commits cannot race while publishing the same version Release asset.
+# Serialize builds; publishing is disabled unless explicitly selected in workflow_dispatch.
 concurrency:
   group: contra-release-${{ github.ref }}
   cancel-in-progress: false
@@ -148,7 +154,7 @@ jobs:
               print("ZIP integrity OK; DEX files:", ", ".join(dex))
           PY
 
-      - name: Align, sign and verify release APK
+      - name: Align, sign and verify test APK
         shell: bash
         env:
           CONTRA_STORE_PASSWORD: ${{ secrets.CONTRA_STORE_PASSWORD }}
@@ -171,10 +177,10 @@ jobs:
           "$BT/apksigner" verify --verbose --print-certs "$RUNNER_TEMP/ConTra-release.apk" | tee "$RUNNER_TEMP/signature-report.txt"
           grep -Fi "d5917c63675eed0abd91e4b1a31d972afa1ef70e3b811e437973699dc465ef0d" "$RUNNER_TEMP/signature-report.txt"
 
-      - name: Upload release APK and reports
+      - name: Upload test APK and reports
         uses: actions/upload-artifact@v4
         with:
-          name: ConTra-release-apk
+          name: ConTra-test-apk
           path: |
             ${{ runner.temp }}/ConTra-release.apk
             ${{ runner.temp }}/signature-report.txt
@@ -183,6 +189,7 @@ jobs:
           retention-days: 30
 
       - name: Publish APK to GitHub Releases
+        if: github.event_name == 'workflow_dispatch' && inputs.publish_release == true
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
@@ -199,6 +206,7 @@ jobs:
           echo "Published: https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/ConTra-release.apk"
 
       - name: Publish version metadata to Firebase Realtime Database
+        if: github.event_name == 'workflow_dispatch' && inputs.publish_release == true
         env:
           FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
         shell: bash
