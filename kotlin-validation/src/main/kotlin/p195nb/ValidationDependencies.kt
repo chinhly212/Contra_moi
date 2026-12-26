@@ -15,7 +15,9 @@ class C5979f(private val provider: C8380b) : InterfaceC6858b {
     override fun mo4312b(): InterfaceC8652n {
         cached?.let { return it }
         return synchronized(lock) {
-            cached ?: C8644f(C2563b(provider.f24471p, 0.toChar())).also { cached = it }
+            cached ?: C8644f(
+                C2563b(provider.f24471p as Context, 0.toChar())
+            ).also { cached = it }
         }
     }
 }
