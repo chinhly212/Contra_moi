@@ -1,5 +1,5 @@
 name: Build ConTra APK (test by default)
-# Rebuild after the email/password-only login change.
+# ConTra 8.8: rebuild after synchronized version metadata update.
 
 on:
   workflow_dispatch:
