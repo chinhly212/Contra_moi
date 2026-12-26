@@ -11,7 +11,7 @@ class c(
     @JvmField val c: hc.a
 ) {
     @JvmField val d: IntentFilter = IntentFilter("android.intent.action.CLOSE_SYSTEM_DIALOGS")
-    @JvmField val e: b = b(this)
+    @JvmField val e: b = ia.b(this)
     @JvmField var f: Boolean = false
 
     fun a() {
