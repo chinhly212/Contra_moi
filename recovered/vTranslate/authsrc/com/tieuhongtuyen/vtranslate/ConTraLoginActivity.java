@@ -23,7 +23,8 @@ import java.nio.charset.StandardCharsets;
 
 public final class ConTraLoginActivity extends Activity {
  private static final String PREFS="contra_auth", BASE="https://identitytoolkit.googleapis.com/v1/";
- private EditText email,password; private TextView status; private String key, databaseUrl;\n private boolean signUpMode=false; private Button actionButton; private View emailField,passwordField; private View emailLine,passwordLine; private TextView emailLabel,passwordLabel; private TextView modeSwitch; private boolean darkMode;
+ private EditText email,password; private TextView status; private String key, databaseUrl;
+ private boolean signUpMode=false; private Button actionButton; private View emailField,passwordField; private View emailLine,passwordLine; private TextView emailLabel,passwordLabel; private TextView modeSwitch; private boolean darkMode;
  private static boolean crashHandlerInstalled;
  private static final String CRASH_FILE="contra_crash_report.txt";
  private void installCrashHandler(){
