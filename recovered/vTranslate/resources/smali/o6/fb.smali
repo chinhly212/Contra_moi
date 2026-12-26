@@ -869,19 +869,6 @@
 
     .line 412
     .line 413
-    const-string v1, "sassy_assistant"
-
-    .line 414
-    .line 415
-    invoke-static {v2, v1}, Lkotlin/jvm/internal/q;->a(Ljava/lang/Object;Ljava/lang/Object;)Z
-
-    .line 416
-    .line 417
-    .line 418
-    move-result v1
-
-    .line 419
-    if-nez v1, :cond_f
 
     .line 420
     .line 421
