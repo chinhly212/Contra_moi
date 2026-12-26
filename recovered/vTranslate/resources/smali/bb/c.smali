@@ -848,6 +848,8 @@
 
     .line 260
     .line 261
+    const-string v0, "SassyGeminiLive"
+
     invoke-static {v0, p1}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
     :try_end_0
     .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
