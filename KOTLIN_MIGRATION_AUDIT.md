@@ -427,3 +427,12 @@ No subtitle or TTS class has been replaced in the active APK build. This review 
 - Confirmed the app's DI provider: `p195nb.C5979f` lazily constructs `p315w8.C8644f(new C2563b((Context) C8380b.f24471p, '\0'))`. The previous validation-only stand-in incorrectly attempted to instantiate `InterfaceC8652n` (an interface).
 - Corrected validation-only shapes for `C5979f`, `C8380b`, `C8644f`, and `C2563b` to match the recovered constructor/type relationships. These files exist only under `kotlin-validation`; they do not enter the APK.
 - The enum migration remains staged Kotlin source only; Java runtime classes and APK remain unchanged.
+
+
+## DEX binary-name mapping correction — 2026-12-26
+
+- Critical correction: JADX's recovered Java package/class names (`p113ha.EnumC3560a`, `p113ha.EnumC3568e`, `p113ha.C3576i`) are decompiler-renamed names, while the original DEX descriptors for the overlay enums are `Lha/a;` and `Lha/e;`. Kotlin replacements intended to link against the existing DEX must preserve the DEX binary package/name and member field descriptors, not merely mirror JADX's Java identifiers.
+- Added binary-name-preserving Kotlin enums `ha.a`, `ha.e`, and `ha.k` under `recovered/vTranslate/kotlinsrc/ha/`. They preserve the original enum entry order and static field aliases (`p`..`u`) used by Smali. `ha.k` is the three-state bubble status enum recovered directly from `ha/k.smali`.
+- The earlier staged files `p113ha/EnumC3560a.kt` and `p113ha/EnumC3568e.kt` mirror JADX's readable names but do not have the original DEX binary names. Do not wire those two files into the APK. The new `ha.*` files are the binary-compatible migration candidates.
+- `C3576i`'s decompiled Java constructor shows the bubble manager is `C3563b0`, whose original DEX class is `ha.b0`. Its Smali source is `recovered/vTranslate/resources/smali/ha/b0.smali`; it has seven methods and is the next conversion target. The Smali constructor takes `BubbleService`, a `hc.a` callback, and two `hf.x0` observable state holders.
+- This mapping correction is source-level only. No existing Java/Smali runtime class was replaced, and no APK was built.
