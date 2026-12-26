@@ -5453,10 +5453,7 @@
     .line 2862
     .line 2863
     .line 2864
-    # HOME: removed the Trợ lý vTranslate card only.
-    move-object v6, v16
-
-    move-object/from16 v12, v20
+    # HOME: assistant card omitted; keep Compose register restoration below.
 
     .line 2889
     .line 2890
