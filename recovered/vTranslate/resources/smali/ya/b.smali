@@ -45,70 +45,10 @@
     .line 3
     packed-switch v0, :pswitch_data_0
 
-    .line 4
-    .line 5
-    .line 6
-    check-cast p1, Ls/h;
-
-    .line 7
-    .line 8
-    check-cast p2, Lf4/h;
-
-    .line 9
-    .line 10
-    check-cast p3, Lo0/q;
-
-    .line 11
-    .line 12
-    check-cast p4, Ljava/lang/Number;
-
-    .line 13
-    .line 14
-    invoke-virtual {p4}, Ljava/lang/Number;->intValue()I
-
-    .line 15
-    .line 16
-    .line 17
-    const-string p4, "$this$composable"
-
-    .line 18
-    .line 19
-    invoke-static {p1, p4}, Lkotlin/jvm/internal/q;->f(Ljava/lang/Object;Ljava/lang/String;)V
-
-    .line 20
-    .line 21
-    .line 22
-    const-string p1, "it"
-
-    .line 23
-    .line 24
-    invoke-static {p2, p1}, Lkotlin/jvm/internal/q;->f(Ljava/lang/Object;Ljava/lang/String;)V
-
-    .line 25
-    .line 26
-    .line 27
-    const/4 p1, 0x0
-
-    .line 28
-    const/4 p2, 0x0
-
-    .line 29
-    iget-object p4, p0, Lya/b;->q:Lf4/y;
-
-    .line 30
-    .line 31
-    invoke-static {p4, p1, p3, p2}, Lo6/rb;->b(Lf4/y;Lza/i;Lo0/q;I)V
-
-    .line 32
-    .line 33
-    .line 34
     sget-object p1, Lsb/d0;->a:Lsb/d0;
 
-    .line 35
-    .line 36
     return-object p1
 
-    .line 37
     :pswitch_0
     check-cast p1, Ls/h;
 
