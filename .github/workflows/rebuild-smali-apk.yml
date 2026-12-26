@@ -12,6 +12,11 @@ on:
 permissions:
   contents: write
 
+# Serialize builds so concurrent commits cannot race while publishing the same v8.3 Release asset.
+concurrency:
+  group: contra-release-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   rebuild:
     runs-on: ubuntu-latest
