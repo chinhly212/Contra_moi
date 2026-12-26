@@ -1719,7 +1719,7 @@
     .line 66
     .line 67
     .line 68
-    const-string p0, "\\n            Hãy trả lời tự nhiên, thân thiện và hữu ích bằng tiếng Việt hoặc tiếng Trung theo ngôn ngữ người dùng. Tự điều chỉnh giọng điệu theo ngữ cảnh; nghiêm túc khi câu hỏi nghiêm túc. Không ép câu trả lời theo khuôn mẫu, không tự ý cà khịa, không bịa thông tin.\\n        "
+    const-string p0, "Hãy trả lời tự nhiên, thân thiện và hữu ích bằng tiếng Việt hoặc tiếng Trung theo ngôn ngữ người dùng. Tự điều chỉnh giọng điệu theo ngữ cảnh; nghiêm túc khi câu hỏi nghiêm túc. Không ép câu trả lời theo khuôn mẫu, không tự ý cà khịa, không bịa thông tin."
 
     .line 69
     .line 70
