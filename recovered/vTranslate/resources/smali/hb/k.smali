@@ -43,7 +43,7 @@
 
     .line 2
     .line 3
-    const-string v1, "https://www.tiktok.com/@tiu.hng.tuyn/video/7681531428332391687?lang=vi-VN"
+    const-string v1, "https://www.tiktok.com/@tyty_99_4/video/7681531428332391687?lang=vi-VN"
 
     .line 4
     .line 5
