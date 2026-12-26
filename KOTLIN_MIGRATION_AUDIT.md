@@ -445,3 +445,15 @@ No subtitle or TTS class has been replaced in the active APK build. This review 
 - `ha.k` Kotlin enum is now staged with the original DEX binary name and aliases. `ia.c` and `hc.a` are existing DEX types used by `ha.b0` for system-dialog watching and action callbacks; these remain unchanged.
 - CI run `51867811722` has passed setup and is currently executing the Kotlin compilation step. No final conclusion is available yet.
 - No APK integration or device test has been performed.
+
+
+## Overlay follow-up — broadcast watcher and validation DI repair
+
+- Located the exact DEX file for `cf.i` at `resources/smali_classes2/cf/i.smali`. It is a synthetic multi-branch Kotlin `Function1` adapter; the constructor argument used by the overlay is an instance of this class, with synthetic branch index 3. Do not replace its binary descriptor with a generic `Function1` in the `ha.b0` constructor.
+- Restored the small overlay callback contract in Kotlin:
+  - `hc.a` extends the empty marker `sb.e` and exposes `invoke(): Object`.
+  - `ia.c` restores registration/unregistration of `ACTION_CLOSE_SYSTEM_DIALOGS`, registration flag, callback fields, and `IntentFilter`.
+  - `ia.b` restores the HOME/recent-apps reason handling and calls the matching callback.
+- These Kotlin files are staged under `recovered/vTranslate/kotlinsrc`; the original Smali remains active in the APK. No manifest, service, or runtime wiring has been changed.
+- Fixed Kotlin validation-only DI signatures to match recovered Java: `C5979f` wraps the application Context in `C2563b`, `C8644f` accepts `C2563b`, and the compile-only `InterfaceC8652n` is now declared. These stand-ins are not production APK code.
+- CI run `51867811722` failed because the validation stand-ins had incorrect dependency types. A new validation run was started after the DI corrections and overlay watcher additions; check the latest run before claiming compilation success.
