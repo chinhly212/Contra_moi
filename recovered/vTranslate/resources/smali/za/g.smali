@@ -73,25 +73,8 @@
 
     .line 15
     :pswitch_0
-    new-instance p1, Lza/g;
+    return-object v3
 
-    .line 16
-    .line 17
-    iget-object v0, p0, Lza/g;->r:Lza/i;
-
-    .line 18
-    .line 19
-    const/4 v1, 0x3
-
-    .line 20
-    invoke-direct {p1, v0, p2, v1}, Lza/g;-><init>(Lza/i;Lwb/c;I)V
-
-    .line 21
-    .line 22
-    .line 23
-    return-object p1
-
-    .line 24
     :pswitch_1
     new-instance p1, Lza/g;
 
