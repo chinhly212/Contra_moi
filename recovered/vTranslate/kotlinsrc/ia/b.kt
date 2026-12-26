@@ -11,6 +11,7 @@ class b(@JvmField val d: c) : BroadcastReceiver() {
     @JvmField val c: String = "homekey"
 
     override fun onReceive(context: Context?, intent: Intent?) {
+        requireNotNull(context) { "context" }
         val eventIntent = requireNotNull(intent) { "intent" }
         if (eventIntent.action != "android.intent.action.CLOSE_SYSTEM_DIALOGS") return
 
