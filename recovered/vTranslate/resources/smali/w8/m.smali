@@ -195,6 +195,18 @@
     .line 72
     iput-object p1, p0, Lw8/m;->p:Lhf/i0;
 
+    # Start the existing in-app update checker when the ViewModel is created.
+    invoke-static {p0}, Landroidx/lifecycle/n0;->h(Landroidx/lifecycle/t0;)Lef/x;
+    move-result-object p1
+
+    new-instance p2, Lw8/l;
+    const/4 p3, 0x0
+    const/4 p4, 0x0
+    invoke-direct {p2, p0, p4, p3}, Lw8/l;-><init>(Lw8/m;Lwb/c;I)V
+
+    const/4 p3, 0x3
+    invoke-static {p1, p4, p4, p2, p3}, Lef/a0;->v(Lef/x;Lwb/h;Lef/y;Lhc/m;I)Lef/d0;
+
     .line 73
     .line 74
     return-void
