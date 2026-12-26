@@ -10,7 +10,7 @@ on:
       - '.github/workflows/rebuild-smali-apk.yml'
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   rebuild:
@@ -176,3 +176,19 @@ jobs:
             ${{ runner.temp }}/badging.txt
           if-no-files-found: error
           retention-days: 30
+
+      - name: Publish APK to GitHub Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="v8.3"
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+            gh release create "$TAG" "$RUNNER_TEMP/ConTra-release.apk" \
+              --repo "$GITHUB_REPOSITORY" \
+              --title "ConTra 8.3" \
+              --notes "ConTra 8.3 (versionCode 78). APK được ký bằng khóa phát hành chính thức."
+          gh release upload "$TAG" "$RUNNER_TEMP/ConTra-release.apk" \
+            --repo "$GITHUB_REPOSITORY" --clobber
+          echo "Published: https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/ConTra-release.apk"
