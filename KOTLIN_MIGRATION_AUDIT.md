@@ -436,3 +436,12 @@ No subtitle or TTS class has been replaced in the active APK build. This review 
 - The earlier staged files `p113ha/EnumC3560a.kt` and `p113ha/EnumC3568e.kt` mirror JADX's readable names but do not have the original DEX binary names. Do not wire those two files into the APK. The new `ha.*` files are the binary-compatible migration candidates.
 - `C3576i`'s decompiled Java constructor shows the bubble manager is `C3563b0`, whose original DEX class is `ha.b0`. Its Smali source is `recovered/vTranslate/resources/smali/ha/b0.smali`; it has seven methods and is the next conversion target. The Smali constructor takes `BubbleService`, a `hc.a` callback, and two `hf.x0` observable state holders.
 - This mapping correction is source-level only. No existing Java/Smali runtime class was replaced, and no APK was built.
+
+
+## Floating overlay dependency analysis — 2026-12-26
+
+- Re-inspected `resources/smali/ha/b0.smali` method-by-method. The class has methods `a()` (detach/re-add bubble view), `b(Int)` (dp conversion), `c()` (cancel delayed callback and remove temporary action row), `d(Int,Int,hc.a)` (construct circular action icon), `e(ha.k)` (change icon/tint and clear temporary row when IDLE), and `f()` (snap bubble to left/right edge).
+- Confirmed constructor dependencies from Smali: `BubbleService`, `cf.i`, two `hf.x0` state-flow instances. `hf.x0` corresponds to JADX `p118hf.C3716x0`; the two flow instances are state holders for the selecting/active flags. The first callback's exact descriptor/source mapping is not yet resolved, so the Kotlin class is deliberately not authored yet rather than guessing a callback type.
+- `ha.k` Kotlin enum is now staged with the original DEX binary name and aliases. `ia.c` and `hc.a` are existing DEX types used by `ha.b0` for system-dialog watching and action callbacks; these remain unchanged.
+- CI run `51867811722` has passed setup and is currently executing the Kotlin compilation step. No final conclusion is available yet.
+- No APK integration or device test has been performed.
