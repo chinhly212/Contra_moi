@@ -6,6 +6,7 @@ on:
     paths:
       - 'recovered/vTranslate/authsrc/**'
       - 'recovered/vTranslate/resources/**'
+      - 'recovered/vTranslate/resources/apktool.yml'
       - '.github/workflows/rebuild-smali-apk.yml'
 
 permissions:
@@ -118,8 +119,8 @@ jobs:
           AAPT="$ANDROID_HOME/build-tools/35.0.0/aapt"
           "$AAPT" dump badging "$RUNNER_TEMP/contra-unsigned.apk" | tee "$RUNNER_TEMP/badging.txt"
           grep -F "package: name='com.tieuhongtuyen.vtranslate'" "$RUNNER_TEMP/badging.txt"
-          grep -F "versionCode='75'" "$RUNNER_TEMP/badging.txt"
-          grep -F "versionName='8.0'" "$RUNNER_TEMP/badging.txt"
+          grep -F "versionCode='83'" "$RUNNER_TEMP/badging.txt"
+          grep -F "versionName='8.8'" "$RUNNER_TEMP/badging.txt"
 
       - name: Align, sign and verify release APK
         shell: bash
