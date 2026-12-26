@@ -119,8 +119,8 @@ jobs:
           AAPT="$ANDROID_HOME/build-tools/35.0.0/aapt"
           "$AAPT" dump badging "$RUNNER_TEMP/contra-unsigned.apk" | tee "$RUNNER_TEMP/badging.txt"
           grep -F "package: name='com.tieuhongtuyen.vtranslate'" "$RUNNER_TEMP/badging.txt"
-          grep -F "versionCode='75'" "$RUNNER_TEMP/badging.txt"
-          grep -F "versionName='8.0'" "$RUNNER_TEMP/badging.txt"
+          grep -F "versionCode='76'" "$RUNNER_TEMP/badging.txt"
+          grep -F "versionName='8.1'" "$RUNNER_TEMP/badging.txt"
 
       - name: Validate rebuilt APK structure before signing
         shell: bash
