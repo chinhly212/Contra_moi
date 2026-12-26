@@ -148,28 +148,10 @@
 
     .line 50
     :pswitch_4
-    const/4 v0, 0x0
 
-    .line 51
-    const/4 v1, 0x6
-
-    .line 52
-    iget-object v2, p0, Leb/f;->q:Lf4/y;
-
-    .line 53
-    .line 54
-    const-string v3, "sassy_assistant"
-
-    .line 55
-    .line 56
-    invoke-static {v2, v3, v0, v1}, Lf4/y;->i(Lf4/y;Ljava/lang/String;Lf4/a0;I)V
-
-    .line 57
-    .line 58
     .line 59
     goto :goto_0
 
-    .line 60
     :pswitch_5
     const/4 v0, 0x0
 
