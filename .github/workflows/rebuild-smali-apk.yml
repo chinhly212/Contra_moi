@@ -102,6 +102,24 @@ jobs:
           print("Runtime integrity pin now matches the release keystore certificate.")
           PY
 
+      - name: Verify restored follow/download tab wiring
+        shell: bash
+        run: |
+          set -euo pipefail
+          HOME_SMALI="recovered/vTranslate/resources/smali/n6/r8.smali"
+          NAV_SMALI="recovered/vTranslate/resources/smali/ya/b.smali"
+          ROUTE_SMALI="recovered/vTranslate/resources/smali/la/r0.smali"
+          CALLBACK_SMALI="recovered/vTranslate/resources/smali/eb/f.smali"
+          BLANK_SMALI="recovered/vTranslate/resources/smali/o6/blank.smali"
+          grep -F 'const-string v6, "关注与下载视频"' "$HOME_SMALI"
+          grep -F 'const-string v7, "介绍关注指定账号、批量下载视频..."' "$HOME_SMALI"
+          grep -F 'const-string v0, "follow_download"' "$ROUTE_SMALI"
+          grep -F 'const-string v3, "follow_download"' "$CALLBACK_SMALI"
+          grep -F 'Lo6/blank;->a(Lf4/y;Lo0/q;I)V' "$NAV_SMALI"
+          grep -F 'iget-object v3, p0, Lla/r0;->q:Lf4/y;' "$ROUTE_SMALI"
+          test -s "$BLANK_SMALI"
+          echo "Follow/download card, callback, route and blank destination are present."
+
       - name: Rebuild APK from decoded Smali and resources
         shell: bash
         run: |
