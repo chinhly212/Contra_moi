@@ -5348,6 +5348,9 @@
     .line 2808
     .line 2809
     :goto_21
+    # Restore the method Composer at this shared branch entry.
+    move-object/from16 v12, p2
+
     const-wide v6, 0xffff2a85L
 
     .line 2810
