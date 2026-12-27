@@ -151,8 +151,8 @@ jobs:
           AAPT="$ANDROID_HOME/build-tools/35.0.0/aapt"
           "$AAPT" dump badging "$RUNNER_TEMP/contra-unsigned.apk" | tee "$RUNNER_TEMP/badging.txt"
           grep -F "package: name='com.tieuhongtuyen.vtranslate'" "$RUNNER_TEMP/badging.txt"
-          grep -F "versionCode='83'" "$RUNNER_TEMP/badging.txt"
-          grep -F "versionName='8.8'" "$RUNNER_TEMP/badging.txt"
+          grep -F "versionCode='84'" "$RUNNER_TEMP/badging.txt"
+          grep -F "versionName='8.8.1'" "$RUNNER_TEMP/badging.txt"
 
       - name: Align, sign and verify release APK
         shell: bash
@@ -173,6 +173,9 @@ jobs:
             --ks-key-alias "$RELEASE_KEY_ALIAS" \
             --ks-pass env:RELEASE_KEYSTORE_PASSWORD \
             --key-pass env:RELEASE_KEY_PASSWORD \
+            --v1-signing-enabled true \
+            --v2-signing-enabled true \
+            --v3-signing-enabled true \
             --out "$RUNNER_TEMP/ConTra-release.apk" \
             "$RUNNER_TEMP/contra-aligned.apk"
           "$BT/apksigner" verify --verbose --print-certs "$RUNNER_TEMP/ConTra-release.apk" | tee "$RUNNER_TEMP/signature-report.txt"
