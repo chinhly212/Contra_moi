@@ -5464,6 +5464,7 @@
 
     .line 2867
     .line 2868
+    # Restored follow/download card
     const-string v6, "关注与下载视频"
 
     .line 2869
