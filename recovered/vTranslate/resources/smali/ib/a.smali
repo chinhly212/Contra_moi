@@ -34,7 +34,7 @@
     .locals 4
 
     .line 1
-    const-wide v0, 0xff121212L
+    const-wide v0, 0xffffffffL
 
     .line 2
     .line 3
@@ -53,7 +53,7 @@
 
     .line 11
     .line 12
-    const-wide v0, 0xff1e1e1eL
+    const-wide v0, 0xfff5f5f5L
 
     .line 13
     .line 14
@@ -72,7 +72,7 @@
 
     .line 22
     .line 23
-    const-wide v0, 0xff2a2a2aL
+    const-wide v0, 0xffeeeeeeL
 
     .line 24
     .line 25
@@ -91,7 +91,7 @@
 
     .line 33
     .line 34
-    const-wide v0, 0xff333333L
+    const-wide v0, 0xffe4e4e7L
 
     .line 35
     .line 36
