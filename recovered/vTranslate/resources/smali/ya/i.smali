@@ -233,7 +233,7 @@
     .line 115
     .line 116
     :goto_0
-    const-string v5, "HOME"
+    const-string v5, "Trang chủ"
 
     .line 117
     .line 118
@@ -1418,7 +1418,7 @@
     .line 806
     .line 807
     :goto_1
-    const-string v3, "CONFIG"
+    const-string v3, "Cài đặt"
 
     .line 808
     .line 809
