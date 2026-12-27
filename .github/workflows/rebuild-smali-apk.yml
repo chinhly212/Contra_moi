@@ -82,17 +82,11 @@ jobs:
             -alias "$RELEASE_KEY_ALIAS" \
             -storepass "$RELEASE_KEYSTORE_PASSWORD" \
             -file "$RUNNER_TEMP/contra-release-cert.der"
-          python3 - "$RUNNER_TEMP/contra-release-cert.der" "$GITHUB_ENV" <<'PY'
-          import base64, hashlib, pathlib, sys
-          cert = pathlib.Path(sys.argv[1]).read_bytes()
-          digest = hashlib.sha256(cert).digest()
-          b64 = base64.b64encode(digest).decode("ascii")
-          hex_digest = digest.hex()
-          with open(sys.argv[2], "a", encoding="utf-8") as env:
-              env.write(f"RELEASE_CERT_SHA256_B64={b64}\n")
-              env.write(f"RELEASE_CERT_SHA256_HEX={hex_digest}\n")
-          print("Release certificate SHA-256:", hex_digest)
-          PY
+          RELEASE_CERT_SHA256_B64="$(python3 -c 'import base64,hashlib,pathlib; print(base64.b64encode(hashlib.sha256(pathlib.Path("'"$RUNNER_TEMP"'/contra-release-cert.der").read_bytes()).digest()).decode())')"
+          RELEASE_CERT_SHA256_HEX="$(python3 -c 'import hashlib,pathlib; print(hashlib.sha256(pathlib.Path("'"$RUNNER_TEMP"'/contra-release-cert.der").read_bytes()).hexdigest())')"
+          echo "RELEASE_CERT_SHA256_B64=$RELEASE_CERT_SHA256_B64" >> "$GITHUB_ENV"
+          echo "RELEASE_CERT_SHA256_HEX=$RELEASE_CERT_SHA256_HEX" >> "$GITHUB_ENV"
+          echo "Release certificate SHA-256: $RELEASE_CERT_SHA256_HEX"
           python3 - "$SMALI" "$OLD_PIN" "$RELEASE_CERT_SHA256_B64" <<'PY'
           import pathlib, sys
           path = pathlib.Path(sys.argv[1])
@@ -141,7 +135,7 @@ jobs:
           apk, dex = sys.argv[1:]
           with zipfile.ZipFile(apk, "a", compression=zipfile.ZIP_DEFLATED) as z:
               names = z.namelist()
-              nums = [1 if n == "classes.dex" else int(m.group(1)) for n in names if (m := re.fullmatch(r"classes(\d*)\.dex", n))]
+              nums = [1 if n == "classes.dex" else int(m.group(1)) for n in names if (m := re.fullmatch(r"classes(\\d*)\\.dex", n))]
               target = "classes%d.dex" % (max(nums or [1]) + 1)
               if target in names:
                   raise SystemExit("Refusing to overwrite existing DEX: " + target)
