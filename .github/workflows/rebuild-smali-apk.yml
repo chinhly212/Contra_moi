@@ -151,7 +151,7 @@ jobs:
           import pathlib, re, sys, tempfile, zipfile
           apk = pathlib.Path(sys.argv[1])
           tmp = apk.with_suffix(".clean.apk")
-          signature = re.compile(r"^META-INF/([^/]+\\.(SF|RSA|DSA|EC)|MANIFEST\\.MF)$", re.I)
+          signature = re.compile(r"^META-INF/([^/]+\.(SF|RSA|DSA|EC)|MANIFEST\.MF)$", re.I)
           removed = []
           with zipfile.ZipFile(apk, "r") as src, zipfile.ZipFile(tmp, "w") as dst:
               for info in src.infolist():
