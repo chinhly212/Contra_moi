@@ -475,9 +475,9 @@
 
     new-instance v1, Lw0/a;
 
-    const v3, 0x18a7d251
+    const v5, 0x18a7d251
 
-    invoke-direct {v1, v3, v0, v4}, Lw0/a;-><init>(ILjava/lang/Object;Z)V
+    invoke-direct {v1, v5, v0, v4}, Lw0/a;-><init>(ILjava/lang/Object;Z)V
 
     const-string v0, "follow_download"
 
