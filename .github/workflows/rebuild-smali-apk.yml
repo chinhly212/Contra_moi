@@ -15,7 +15,7 @@ permissions:
 jobs:
   rebuild:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 75
     steps:
       - name: Checkout recovered source
         uses: actions/checkout@v4
@@ -214,7 +214,63 @@ jobs:
           grep -F "Verified using v3 scheme (APK Signature Scheme v3): true" "$RUNNER_TEMP/signature-report.txt"
           grep -Fi "$RELEASE_CERT_SHA256_HEX" "$RUNNER_TEMP/signature-report.txt"
 
+      - name: Check Firebase Realtime Database endpoint
+        shell: bash
+        run: |
+          set -euo pipefail
+          URL="https://contra-a8809-default-rtdb.asia-southeast1.firebasedatabase.app/.json"
+          CODE="$(curl -sS --connect-timeout 15 --max-time 30 -o "$RUNNER_TEMP/firebase-response.txt" -w '%{http_code}' "$URL" || true)"
+          if [ "$CODE" = "000" ] || [ -z "$CODE" ]; then
+            echo "Firebase endpoint is unreachable."
+            exit 1
+          fi
+          echo "Firebase HTTP status: $CODE"
+          case "$CODE" in
+            200) echo "Firebase endpoint reachable; read request accepted." ;;
+            401|403) echo "Firebase endpoint reachable; read is protected by database rules." ;;
+            *) echo "Unexpected Firebase HTTP status: $CODE"; cat "$RUNNER_TEMP/firebase-response.txt"; exit 1 ;;
+          esac
+
+      - name: Enable KVM for Android Emulator
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Run ConTra on Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_5
+          force-avd-creation: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
+          disable-animations: true
+          script: |
+            set -euo pipefail
+            adb install -r "$RUNNER_TEMP/ConTra-release.apk"
+            adb logcat -c
+            adb shell monkey -p com.tieuhongtuyen.vtranslate 1
+            sleep 35
+            adb logcat -d -v threadtime > "$RUNNER_TEMP/emulator-logcat.txt"
+            if grep -E "FATAL EXCEPTION|Fatal signal [0-9]+|Process: com\\.tieuhongtuyen\\.vtranslate" "$RUNNER_TEMP/emulator-logcat.txt"; then
+              echo "ConTra produced a fatal runtime error."
+              exit 1
+            fi
+            PID="$(adb shell pidof com.tieuhongtuyen.vtranslate | tr -d '\r')"
+            if [ -z "$PID" ]; then
+              echo "ConTra process is not alive after launch."
+              exit 1
+            fi
+            echo "ConTra process is alive: $PID"
+            adb shell dumpsys activity activities > "$RUNNER_TEMP/emulator-activities.txt"
+            grep -F "com.tieuhongtuyen.vtranslate" "$RUNNER_TEMP/emulator-activities.txt" || true
+
       - name: Upload release APK and reports
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: ConTra-release-apk
@@ -222,5 +278,8 @@ jobs:
             ${{ runner.temp }}/ConTra-release.apk
             ${{ runner.temp }}/signature-report.txt
             ${{ runner.temp }}/badging.txt
-          if-no-files-found: error
+            ${{ runner.temp }}/emulator-logcat.txt
+            ${{ runner.temp }}/emulator-activities.txt
+            ${{ runner.temp }}/firebase-response.txt
+          if-no-files-found: warn
           retention-days: 30
