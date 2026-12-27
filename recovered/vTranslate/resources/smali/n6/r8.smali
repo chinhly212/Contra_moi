@@ -5730,7 +5730,7 @@
     .line 2995
     .line 2996
     .line 2997
-    const v1, 0x7f0800ca
+    const v1, 0x7f0800cb
 
     .line 2998
     .line 2999
@@ -5743,7 +5743,7 @@
     move-result-object v10
 
     .line 3004
-    const-wide v7, 0xff1877f2L
+    const-wide v7, 0xff000000L
 
     .line 3005
     .line 3006
@@ -5878,7 +5878,7 @@
 
     .line 3070
     .line 3071
-    const-string v7, "Group FB h\u01b0\u1edbng d\u1eabn, c\u1eadp nh\u1eadt & b\u00e1o l\u1ed7i"
+    const-string v7, "C\u1ed9ng đồng TikTok cập nhật và báo lỗi"
 
     .line 3072
     .line 3073
