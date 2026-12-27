@@ -143,6 +143,36 @@ jobs:
               print("Injected ConTra login activity into " + target)
           PY
 
+      - name: Remove stale signatures inherited from recovered APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - "$RUNNER_TEMP/contra-unsigned.apk" <<'PY'
+          import pathlib, re, sys, tempfile, zipfile
+          apk = pathlib.Path(sys.argv[1])
+          tmp = apk.with_suffix(".clean.apk")
+          signature = re.compile(r"^META-INF/([^/]+\\.(SF|RSA|DSA|EC)|MANIFEST\\.MF)$", re.I)
+          removed = []
+          with zipfile.ZipFile(apk, "r") as src, zipfile.ZipFile(tmp, "w") as dst:
+              for info in src.infolist():
+                  if signature.match(info.filename):
+                      removed.append(info.filename)
+                      continue
+                  data = src.read(info.filename)
+                  dst.writestr(info, data)
+          if not removed:
+              print("No inherited JAR signature files found.")
+          else:
+              print("Removed stale signature metadata:")
+              for name in removed:
+                  print(" - " + name)
+          tmp.replace(apk)
+          with zipfile.ZipFile(apk) as check:
+              bad = [n for n in check.namelist() if signature.match(n)]
+              if bad:
+                  raise SystemExit("Stale signature entries remain: " + repr(bad))
+          PY
+
       - name: Check package identity
         shell: bash
         run: |
@@ -178,7 +208,11 @@ jobs:
             --v3-signing-enabled true \
             --out "$RUNNER_TEMP/ConTra-release.apk" \
             "$RUNNER_TEMP/contra-aligned.apk"
+          "$BT/zipalign" -c -v 4 "$RUNNER_TEMP/ConTra-release.apk"
           "$BT/apksigner" verify --verbose --print-certs "$RUNNER_TEMP/ConTra-release.apk" | tee "$RUNNER_TEMP/signature-report.txt"
+          grep -F "Verified using v1 scheme (JAR signing): true" "$RUNNER_TEMP/signature-report.txt"
+          grep -F "Verified using v2 scheme (APK Signature Scheme v2): true" "$RUNNER_TEMP/signature-report.txt"
+          grep -F "Verified using v3 scheme (APK Signature Scheme v3): true" "$RUNNER_TEMP/signature-report.txt"
           grep -Fi "$RELEASE_CERT_SHA256_HEX" "$RUNNER_TEMP/signature-report.txt"
 
       - name: Upload release APK and reports
