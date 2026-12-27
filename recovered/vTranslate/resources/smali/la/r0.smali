@@ -440,7 +440,7 @@
 
     .line 211
     .line 212
-    const/4 v1, 0x6
+    const/4 v1, 0x7
 
     .line 213
     invoke-direct {v0, v3, v1}, Lya/b;-><init>(Lf4/y;I)V
@@ -466,6 +466,21 @@
 
     .line 225
     .line 226
+    invoke-static {p1, v0, v1}, Ln6/y9;->c(Lf4/w;Ljava/lang/String;Lw0/a;)V
+    new-instance v0, Lya/b;
+
+    const/4 v1, 0x6
+
+    invoke-direct {v0, v3, v1}, Lya/b;-><init>(Lf4/y;I)V
+
+    new-instance v1, Lw0/a;
+
+    const v3, 0x18a7d251
+
+    invoke-direct {v1, v3, v0, v4}, Lw0/a;-><init>(ILjava/lang/Object;Z)V
+
+    const-string v0, "follow_download"
+
     invoke-static {p1, v0, v1}, Ln6/y9;->c(Lf4/w;Ljava/lang/String;Lw0/a;)V
 
     .line 227
