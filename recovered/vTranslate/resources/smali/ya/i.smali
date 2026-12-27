@@ -246,7 +246,7 @@
 
     .line 122
     .line 123
-    sget-object v2, Lya/g;->d:Lya/g;
+    sget-object v2, Lya/g;->e:Lya/g;
 
     .line 124
     .line 125
@@ -258,7 +258,7 @@
     move-result-object v5
 
     .line 129
-    const-string v6, "EDITOR"
+    const-string v6, "AI"
 
     .line 130
     .line 131
