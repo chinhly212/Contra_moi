@@ -5456,7 +5456,61 @@
     .line 2862
     .line 2863
     .line 2864
-    # HOME: assistant card omitted; preserve Compose register restoration.
+        const/16 v22, 0x0
+
+    .line 2865
+    .line 2866
+    const/16 v23, 0x3730
+
+    .line 2867
+    .line 2868
+    const-string v6, "关注与下载视频"
+
+    .line 2869
+    .line 2870
+    const-string v7, "介绍关注指定账号、批量下载视频..."
+
+    .line 2871
+    .line 2872
+    const/4 v10, 0x0
+
+    .line 2873
+    const/4 v11, 0x0
+
+    .line 2874
+    const/4 v15, 0x0
+
+    .line 2875
+    move-object/from16 v12, v16
+
+    .line 2876
+    .line 2877
+    const/16 v16, 0x0
+
+    .line 2878
+    .line 2879
+    const/16 v17, 0x0
+
+    .line 2880
+    .line 2881
+    const/16 v19, 0x0
+
+    .line 2882
+    .line 2883
+    const v21, 0xd80036
+
+    .line 2884
+    .line 2885
+    .line 2886
+    move-object/from16 v20, p2
+
+    .line 2887
+    .line 2888
+    invoke-static/range {v6 .. v23}, Lo6/ld;->a(Ljava/lang/String;Ljava/lang/String;La1/p;Lk1/f;Lj1/b;Lk1/f;Lja/c;JLjava/lang/String;Lg1/t;ZLhc/a;Lhc/m;Lo0/q;III)V
+
+    .line 2889
+    .line 2890
+    .line 2891
 
     .line 2889
     .line 2890
