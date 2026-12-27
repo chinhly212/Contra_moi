@@ -158,7 +158,7 @@
 
     .line 53
     .line 54
-    const-string v3, "sassy_assistant"
+    const-string v3, "follow_download"
 
     .line 55
     .line 56
