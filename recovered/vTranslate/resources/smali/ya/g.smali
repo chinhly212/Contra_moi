@@ -10,6 +10,8 @@
 
 .field public static final d:Lya/g;
 
+.field public static final e:Lya/g;
+
 
 # direct methods
 .method static synthetic constructor <clinit>()V
@@ -64,6 +66,14 @@
     .line 25
     .line 26
     sput-object v0, Lya/g;->d:Lya/g;
+
+    new-instance v0, Lya/g;
+
+    const-string v1, "ai"
+
+    invoke-direct {v0, v1}, Lya/h;-><init>(Ljava/lang/String;)V
+
+    sput-object v0, Lya/g;->e:Lya/g;
 
     .line 27
     .line 28
