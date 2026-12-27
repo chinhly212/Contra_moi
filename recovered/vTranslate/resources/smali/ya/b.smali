@@ -481,6 +481,22 @@
     return-object p1
 
     .line 223
+    :pswitch_6
+    check-cast p1, Ls/h;
+    check-cast p2, Lf4/h;
+    check-cast p3, Lo0/q;
+    check-cast p4, Ljava/lang/Number;
+    invoke-virtual {p4}, Ljava/lang/Number;->intValue()I
+    const-string p4, "$this$composable"
+    invoke-static {p1, p4}, Lkotlin/jvm/internal/q;->f(Ljava/lang/Object;Ljava/lang/String;)V
+    const-string p1, "it"
+    invoke-static {p2, p1}, Lkotlin/jvm/internal/q;->f(Ljava/lang/Object;Ljava/lang/String;)V
+    const/4 p2, 0x0
+    iget-object p4, p0, Lya/b;->q:Lf4/y;
+    invoke-static {p4, p3, p2}, Lo6/blank;->a(Lf4/y;Lo0/q;I)V
+    sget-object p1, Lsb/d0;->a:Lsb/d0;
+    return-object p1
+
     :pswitch_data_0
     .packed-switch 0x0
         :pswitch_5
@@ -489,5 +505,6 @@
         :pswitch_2
         :pswitch_1
         :pswitch_0
+        :pswitch_6
     .end packed-switch
 .end method
