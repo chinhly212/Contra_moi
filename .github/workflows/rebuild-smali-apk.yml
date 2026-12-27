@@ -111,14 +111,20 @@ jobs:
           ROUTE_SMALI="recovered/vTranslate/resources/smali/la/r0.smali"
           CALLBACK_SMALI="recovered/vTranslate/resources/smali/eb/f.smali"
           BLANK_SMALI="recovered/vTranslate/resources/smali/o6/blank.smali"
+          TAB_SMALI="recovered/vTranslate/resources/smali/ya/i.smali"
+          TAB_ROUTE_SMALI="recovered/vTranslate/resources/smali/ya/g.smali"
           grep -F 'const-string v6, "关注与下载视频"' "$HOME_SMALI"
           grep -F 'const-string v7, "介绍关注指定账号、批量下载视频..."' "$HOME_SMALI"
           grep -F 'const-string v0, "follow_download"' "$ROUTE_SMALI"
           grep -F 'const-string v3, "follow_download"' "$CALLBACK_SMALI"
           grep -F 'Lo6/blank;->a(Lf4/y;Lo0/q;I)V' "$NAV_SMALI"
           grep -F 'iget-object v3, p0, Lla/r0;->q:Lf4/y;' "$ROUTE_SMALI"
+          grep -F 'const-string v6, "AI"' "$TAB_SMALI"
+          grep -F 'sget-object v2, Lya/g;->e:Lya/g;' "$TAB_SMALI"
+          grep -F 'const-string v1, "ai"' "$TAB_ROUTE_SMALI"
+          grep -F 'const-string v0, "ai"' "$ROUTE_SMALI"
           test -s "$BLANK_SMALI"
-          echo "Follow/download card, callback, route and blank destination are present."
+          echo "Follow/download and independent AI blank-tab routes are present."
 
       - name: Rebuild APK from decoded Smali and resources
         shell: bash
@@ -199,8 +205,8 @@ jobs:
           AAPT="$ANDROID_HOME/build-tools/35.0.0/aapt"
           "$AAPT" dump badging "$RUNNER_TEMP/contra-unsigned.apk" | tee "$RUNNER_TEMP/badging.txt"
           grep -F "package: name='com.tieuhongtuyen.vtranslate'" "$RUNNER_TEMP/badging.txt"
-          grep -F "versionCode='85'" "$RUNNER_TEMP/badging.txt"
-          grep -F "versionName='8.8.2'" "$RUNNER_TEMP/badging.txt"
+          grep -F "versionCode='86'" "$RUNNER_TEMP/badging.txt"
+          grep -F "versionName='8.8.3'" "$RUNNER_TEMP/badging.txt"
 
       - name: Align, sign and verify release APK
         shell: bash
