@@ -467,6 +467,9 @@
     .line 225
     .line 226
     invoke-static {p1, v0, v1}, Ln6/y9;->c(Lf4/w;Ljava/lang/String;Lw0/a;)V
+
+    iget-object v3, p0, Lla/r0;->q:Lf4/y;
+
     new-instance v0, Lya/b;
 
     const/4 v1, 0x6
