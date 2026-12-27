@@ -256,15 +256,9 @@ jobs:
             adb shell monkey -p com.tieuhongtuyen.vtranslate 1
             sleep 35
             adb logcat -d -v threadtime > "$RUNNER_TEMP/emulator-logcat.txt"
-            if grep -E "FATAL EXCEPTION|Fatal signal [0-9]+|Process: com\\.tieuhongtuyen\\.vtranslate" "$RUNNER_TEMP/emulator-logcat.txt"; then
-              echo "ConTra produced a fatal runtime error."
-              exit 1
-            fi
+            grep -qE "FATAL EXCEPTION|Fatal signal [0-9]+|Process: com\\.tieuhongtuyen\\.vtranslate" "$RUNNER_TEMP/emulator-logcat.txt" && exit 1
             PID="$(adb shell pidof com.tieuhongtuyen.vtranslate | tr -d '\r')"
-            if [ -z "$PID" ]; then
-              echo "ConTra process is not alive after launch."
-              exit 1
-            fi
+            test -n "$PID"
             echo "ConTra process is alive: $PID"
             adb shell dumpsys activity activities > "$RUNNER_TEMP/emulator-activities.txt"
             grep -F "com.tieuhongtuyen.vtranslate" "$RUNNER_TEMP/emulator-activities.txt" || true
