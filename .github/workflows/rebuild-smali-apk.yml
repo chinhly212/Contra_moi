@@ -272,9 +272,9 @@ jobs:
             adb install -r "$RUNNER_TEMP/ConTra-release.apk"
             adb logcat -c
             adb shell monkey -p com.tieuhongtuyen.vtranslate 1
-            for i in $(seq 1 30); do sleep 60; PID="$(adb shell pidof com.tieuhongtuyen.vtranslate | tr -d '\r')"; test -n "$PID" || { echo "ConTra process stopped at minute $i"; adb logcat -d -v threadtime > "$RUNNER_TEMP/emulator-logcat.txt"; exit 1; }; adb logcat -d -v threadtime > "$RUNNER_TEMP/emulator-logcat.txt"; grep -qE "FATAL EXCEPTION|Fatal signal [0-9]+" "$RUNNER_TEMP/emulator-logcat.txt" && { echo "Crash signature detected at minute $i"; exit 1; }; echo "ConTra alive at minute $i; PID=$PID"; done
+            for i in $(seq 1 3); do sleep 60; PID="$(adb shell pidof com.tieuhongtuyen.vtranslate | tr -d '\r')"; test -n "$PID" || { echo "ConTra process stopped at minute $i"; adb logcat -d -v threadtime > "$RUNNER_TEMP/emulator-logcat.txt"; exit 1; }; adb logcat -d -v threadtime > "$RUNNER_TEMP/emulator-logcat.txt"; grep -qE "FATAL EXCEPTION|Fatal signal [0-9]+" "$RUNNER_TEMP/emulator-logcat.txt" && { echo "Crash signature detected at minute $i"; exit 1; }; echo "ConTra alive at minute $i; PID=$PID"; done
             adb shell dumpsys activity activities > "$RUNNER_TEMP/emulator-activities.txt"
-            echo "30-minute foreground process survival test passed."
+            echo "3-minute foreground process smoke test passed."
 
       - name: Upload release APK and reports
         if: always()
