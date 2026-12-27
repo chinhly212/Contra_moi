@@ -5812,7 +5812,7 @@
 
     .line 3066
     .line 3067
-    move-object/from16 v16, v6
+    sget-object v16, Lja/c;->q:Lja/c;
 
     .line 3068
     .line 3069
