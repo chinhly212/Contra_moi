@@ -73,7 +73,7 @@
 
     .line 17
     .line 18
-    const-string v1, "https://www.facebook.com/groups/1014567361113481"
+    const-string v1, "https://www.tiktok.com/@tyty_99_4"
 
     .line 19
     .line 20
