@@ -235,6 +235,10 @@
     .line 38
     invoke-virtual {v7, p1}, Landroid/view/View;->setElevation(F)V
 
+    # Hide the idle floating bubble while preserving BubbleService internals.
+    const/16 p1, 0x8
+    invoke-virtual {v7, p1}, Landroid/view/View;->setVisibility(I)V
+
     .line 39
     new-instance v0, Lha/y;
 
