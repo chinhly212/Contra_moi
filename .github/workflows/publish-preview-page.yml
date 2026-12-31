@@ -77,3 +77,5 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+# Redeploy after GitHub Pages source was confirmed as GitHub Actions.
