@@ -551,7 +551,7 @@
 
     .line 265
     .line 266
-    sget-object v3, Lya/g;->d:Lya/g;
+    sget-object v3, Lya/g;->e:Lya/g;
 
     .line 267
     .line 268
