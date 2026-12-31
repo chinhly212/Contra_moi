@@ -1706,7 +1706,7 @@
     .line 163
     .line 164
     .line 165
-    sget v16, Ln0/g;->a:F
+    const/high16 v16, 0x40000000    # 2.0f default Card shadow elevation
 
     .line 166
     .line 167
