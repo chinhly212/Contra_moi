@@ -33,31 +33,31 @@ public class FollowDownloadActivity extends Activity {
   private Button button(String s){Button b=new Button(this);b.setText(s);return b;}
   private void build(){
     ScrollView scroll=new ScrollView(this); LinearLayout root=new LinearLayout(this);root.setOrientation(1);root.setPadding(16,12,16,24);root.setBackgroundColor(Color.rgb(13,17,29));scroll.addView(root);
-    root.addView(text("关注与批量下载",24));root.addView(text("选择平台 · 登录账号 · 扫描视频 · 批量保存",13));
+    root.addView(text("Theo dõi và tải video hàng loạt",24));root.addView(text("Chọn nền tảng · Đăng nhập · Quét video · Lưu hàng loạt",13));
     LinearLayout row=new LinearLayout(this);
-    Button dy=button("抖音 Douyin"),ks=button("快手 Kuaishou");row.addView(dy,new LinearLayout.LayoutParams(0,-2,1));row.addView(ks,new LinearLayout.LayoutParams(0,-2,1));root.addView(row);
+    Button dy=button("Douyin"),ks=button("Kuaishou");row.addView(dy,new LinearLayout.LayoutParams(0,-2,1));row.addView(ks,new LinearLayout.LayoutParams(0,-2,1));root.addView(row);
     dy.setOnClickListener(v->{platform="DOUYIN";updatePlatform(dy,ks);});ks.setOnClickListener(v->{platform="KUAISHOU";updatePlatform(dy,ks);});updatePlatform(dy,ks);
-    Button login=button("登录平台账号");root.addView(login);login.setOnClickListener(v->login());
-    account=new EditText(this);account.setSingleLine(true);account.setTextColor(Color.WHITE);account.setHintTextColor(Color.LTGRAY);account.setHint("粘贴抖音 / 快手个人主页链接");root.addView(account);
-    Button scan=button("获取账号信息并扫描视频");root.addView(scan);scan.setOnClickListener(v->scan());
-    profile=text("尚未连接账号",14);root.addView(profile);
-    LinearLayout actions=new LinearLayout(this);Button all=button("全选 / 取消全选"),down=button("批量下载所选");actions.addView(all,new LinearLayout.LayoutParams(0,-2,1));actions.addView(down,new LinearLayout.LayoutParams(0,-2,1));root.addView(actions);
+    Button login=button("Đăng nhập tài khoản nền tảng");root.addView(login);login.setOnClickListener(v->login());
+    account=new EditText(this);account.setSingleLine(true);account.setTextColor(Color.WHITE);account.setHintTextColor(Color.LTGRAY);account.setHint("Dán liên kết trang cá nhân Douyin / Kuaishou");root.addView(account);
+    Button scan=button("Lấy thông tin tài khoản và quét video");root.addView(scan);scan.setOnClickListener(v->scan());
+    profile=text("Chưa kết nối tài khoản",14);root.addView(profile);
+    LinearLayout actions=new LinearLayout(this);Button all=button("Chọn tất cả / Bỏ chọn tất cả"),down=button("Tải xuống các video đã chọn");actions.addView(all,new LinearLayout.LayoutParams(0,-2,1));actions.addView(down,new LinearLayout.LayoutParams(0,-2,1));root.addView(actions);
     all.setOnClickListener(v->{if(selected.size()==videos.size())selected.clear();else{selected.clear();for(int i=0;i<videos.size();i++)selected.add(i);}render();});
-    down.setOnClickListener(v->download());status=text("等待操作",13);root.addView(status);
+    down.setOnClickListener(v->download());status=text("Đang chờ thao tác",13);root.addView(status);
     list=new LinearLayout(this);list.setOrientation(1);root.addView(list);setContentView(scroll);
     cookie=getPreferences(0).getString("cookie_"+platform,"");
   }
   private void updatePlatform(Button dy,Button ks){dy.setAlpha(platform.equals("DOUYIN")?1f:.55f);ks.setAlpha(platform.equals("KUAISHOU")?1f:.55f);cookie=getPreferences(0).getString("cookie_"+platform,"");}
   private void login(){
     final android.app.Dialog d=new android.app.Dialog(this);LinearLayout box=new LinearLayout(this);box.setOrientation(1);
-    TextView tip=text("请在官方页面完成登录。应用只读取当前 WebView 的会话 Cookie，不会读取或保存密码。",14);tip.setTextColor(Color.DKGRAY);box.addView(tip);
+    TextView tip=text("Vui lòng đăng nhập trên trang chính thức. Ứng dụng chỉ đọc cookie phiên đăng nhập trong WebView hiện tại, không đọc hoặc lưu mật khẩu.",14);tip.setTextColor(Color.DKGRAY);box.addView(tip);
     WebView web=new WebView(this);web.getSettings().setJavaScriptEnabled(true);web.getSettings().setDomStorageEnabled(true);web.setWebViewClient(new WebViewClient());
     web.loadUrl(platform.equals("DOUYIN")?"https://www.douyin.com/":"https://www.kuaishou.com/account/login/");box.addView(web,new LinearLayout.LayoutParams(-1,0,1));
-    Button save=button("保存当前登录会话");box.addView(save);save.setOnClickListener(v->{String url=platform.equals("DOUYIN")?"https://www.douyin.com":"https://www.kuaishou.com";cookie=CookieManager.getInstance().getCookie(url);if(cookie==null||cookie.trim().isEmpty()){Toast.makeText(this,"未检测到会话，请确认已登录",0).show();return;}getPreferences(0).edit().putString("cookie_"+platform,cookie).apply();status.setText("已保存会话（本机）");d.dismiss();});d.setContentView(box);d.show();d.getWindow().setLayout(-1,-1);
+    Button save=button("Lưu phiên đăng nhập hiện tại");box.addView(save);save.setOnClickListener(v->{String url=platform.equals("DOUYIN")?"https://www.douyin.com":"https://www.kuaishou.com";cookie=CookieManager.getInstance().getCookie(url);if(cookie==null||cookie.trim().isEmpty()){Toast.makeText(this,"Không phát hiện phiên đăng nhập. Vui lòng kiểm tra bạn đã đăng nhập chưa.",0).show();return;}getPreferences(0).edit().putString("cookie_"+platform,cookie).apply();status.setText("Đã lưu phiên đăng nhập trên thiết bị");d.dismiss();});d.setContentView(box);d.show();d.getWindow().setLayout(-1,-1);
   }
   private void scan(){
-    final String link=account.getText().toString().trim();if(link.isEmpty()){account.setError("请输入个人主页链接");return;}if(cookie.isEmpty())cookie=getPreferences(0).getString("cookie_"+platform,"");if(cookie.isEmpty()){status.setText("请先登录平台账号并保存会话");return;}
-    status.setText("正在读取账号信息…");new Thread(()->{try{
+    final String link=account.getText().toString().trim();if(link.isEmpty()){account.setError("Vui lòng nhập liên kết trang cá nhân");return;}if(cookie.isEmpty())cookie=getPreferences(0).getString("cookie_"+platform,"");if(cookie.isEmpty()){status.setText("请先Đăng nhập tài khoản nền tảng并保存会话");return;}
+    status.setText("Đang đọc thông tin tài khoản…");new Thread(()->{try{
       JSONArray arr=new JSONArray(); JSONObject first=null; String cursor="0"; boolean more=true; int pages=0; long since=0L; if(platform.equals("KUAISHOU")){java.util.Calendar day=java.util.Calendar.getInstance();day.set(java.util.Calendar.HOUR_OF_DAY,0);day.set(java.util.Calendar.MINUTE,0);day.set(java.util.Calendar.SECOND,0);day.set(java.util.Calendar.MILLISECOND,0);since=day.getTimeInMillis();}
       while(more && pages<20){
         JSONObject payload;
@@ -68,20 +68,21 @@ public class FollowDownloadActivity extends Activity {
         JSONArray entries=page.optJSONArray("videos"); if(entries!=null) for(int n=0;n<entries.length();n++) arr.put(entries.getJSONObject(n));
         String next=page.optString("next_cursor");
         more=page.optBoolean("has_more",false) && !next.isEmpty() && !next.equals("null") && !next.equals(cursor);
-        cursor=next; pages++; if(more && platform.equals("KUAISHOU")) try{Thread.sleep(900L);}catch(InterruptedException interrupted){Thread.currentThread().interrupt();throw new Exception("Quét bị gián đoạn");}
+        cursor=next; pages++; if(more && platform.equals("KUAISHOU")) try{Thread.sleep(900L);}catch(InterruptedException interrupted){Thread.currentThread().interrupt();throw new Exception("Quá trình quét đã bị gián đoạn");}
       }
       JSONObject p=first==null?null:first.optJSONObject("profile");
-      if(p!=null){String name=platform.equals("KUAISHOU")?p.optString("display_name"):p.optString("nickname",p.optString("unique_id"));String id=platform.equals("KUAISHOU")?p.optString("profile_id"):p.optString("sec_uid");String followers=p.has("follower_count")?p.optString("follower_count"):"—";String following=p.has("following_count")?p.optString("following_count"):"—";String count=p.has("video_count")?p.optString("video_count"):p.optString("aweme_count","—");String desc=p.optString("description",p.optString("signature",""));main.post(()->profile.setText("账号："+name+"\nID："+id+"\n视频："+count+" · 粉丝："+followers+" · 关注："+following+(desc.isEmpty()?"":"\n简介："+desc)));}
-      if(arr.length()==0)throw new Exception("服务端未返回视频列表");videos.clear();for(int i=0;i<arr.length();i++)videos.add(arr.getJSONObject(i));selected.clear();main.post(()->{status.setText("扫描完成，共 "+videos.size()+" 个视频");render();});
+      if(p!=null){String name=platform.equals("KUAISHOU")?p.optString("display_name"):p.optString("nickname",p.optString("unique_id"));String id=platform.equals("KUAISHOU")?p.optString("profile_id"):p.optString("sec_uid");String followers=p.has("follower_count")?p.optString("follower_count"):"—";String following=p.has("following_count")?p.optString("following_count"):"—";String count=p.has("video_count")?p.optString("video_count"):p.optString("aweme_count","—");String desc=p.optString("description",p.optString("signature",""));main.post(()->profile.setText("Tài khoản: "+name+"\nID: "+id+"\nVideo: "+count+" · Người theo dõi: "+followers+" · Đang theo dõi: "+following+(desc.isEmpty()?"":"\n
+Giới thiệu: "+desc)));}
+      if(arr.length()==0)throw new Exception("Máy chủ không trả về danh sách video");videos.clear();for(int i=0;i<arr.length();i++)videos.add(arr.getJSONObject(i));selected.clear();main.post(()->{status.setText("Quét hoàn tất, tổng cộng "+videos.size()+" video");render();});
     }catch(Exception e){main.post(()->status.setText("扫描失败："+e.getMessage()));}}).start();
   }
-  private String secUid(String link)throws Exception{Uri u=Uri.parse(link);String id=u.getQueryParameter("sec_uid");if(id==null)id=u.getQueryParameter("sec_user_id");if(id==null)id=u.getQueryParameter("secUid");if(id!=null)return Uri.decode(id);List<String> p=u.getPathSegments();for(int i=0;i<p.size()-1;i++)if(p.get(i).equalsIgnoreCase("user"))return Uri.decode(p.get(i+1));String raw=link.trim();if(raw.matches("[A-Za-z0-9._~-]{12,256}"))return raw;throw new Exception("链接缺少有效的 sec_uid，请粘贴完整的抖音个人主页链接。");}
-  private JSONObject request(String url,JSONObject data)throws Exception{HttpURLConnection c=(HttpURLConnection)new URL(url).openConnection();c.setConnectTimeout(30000);c.setReadTimeout(240000);c.setRequestMethod("POST");c.setDoOutput(true);c.setRequestProperty("Content-Type","application/json; charset=utf-8");c.setRequestProperty("Accept","application/json");byte[] b=data.toString().getBytes("UTF-8");try(OutputStream requestOut=c.getOutputStream()){requestOut.write(b);requestOut.flush();}int code=c.getResponseCode();InputStream in=code>=200&&code<300?c.getInputStream():c.getErrorStream();ByteArrayOutputStream out=new ByteArrayOutputStream();byte[] buf=new byte[8192];int n;while((n=in.read(buf))>0)out.write(buf,0,n);c.disconnect();JSONObject j=new JSONObject(out.toString("UTF-8"));if(code<200||code>=300)throw new Exception(j.optString("detail","HTTP "+code));if(j.has("status")&&!j.optString("status").equals("success"))throw new Exception(j.optString("message","服务端未成功"));return j;}
-  private void render(){list.removeAllViews();for(int i=0;i<videos.size();i++){final int ix=i;JSONObject item=videos.get(i);CheckBox cb=new CheckBox(this);cb.setTextColor(Color.WHITE);cb.setText(item.optString("title",item.optString("description","视频 "+(i+1))));cb.setChecked(selected.contains(i));cb.setOnCheckedChangeListener((v,on)->{if(on)selected.add(ix);else selected.remove(ix);});list.addView(cb);}}
+  private String secUid(String link)throws Exception{Uri u=Uri.parse(link);String id=u.getQueryParameter("sec_uid");if(id==null)id=u.getQueryParameter("sec_user_id");if(id==null)id=u.getQueryParameter("secUid");if(id!=null)return Uri.decode(id);List<String> p=u.getPathSegments();for(int i=0;i<p.size()-1;i++)if(p.get(i).equalsIgnoreCase("user"))return Uri.decode(p.get(i+1));String raw=link.trim();if(raw.matches("[A-Za-z0-9._~-]{12,256}"))return raw;throw new Exception("Liên kết thiếu sec_uid hợp lệ. Vui lòng dán đầy đủ liên kết trang cá nhân Douyin.");}
+  private JSONObject request(String url,JSONObject data)throws Exception{HttpURLConnection c=(HttpURLConnection)new URL(url).openConnection();c.setConnectTimeout(30000);c.setReadTimeout(240000);c.setRequestMethod("POST");c.setDoOutput(true);c.setRequestProperty("Content-Type","application/json; charset=utf-8");c.setRequestProperty("Accept","application/json");byte[] b=data.toString().getBytes("UTF-8");try(OutputStream requestOut=c.getOutputStream()){requestOut.write(b);requestOut.flush();}int code=c.getResponseCode();InputStream in=code>=200&&code<300?c.getInputStream():c.getErrorStream();ByteArrayOutputStream out=new ByteArrayOutputStream();byte[] buf=new byte[8192];int n;while((n=in.read(buf))>0)out.write(buf,0,n);c.disconnect();JSONObject j=new JSONObject(out.toString("UTF-8"));if(code<200||code>=300)throw new Exception(j.optString("detail","HTTP "+code));if(j.has("status")&&!j.optString("status").equals("success"))throw new Exception(j.optString("message","Máy chủ xử lý không thành công"));return j;}
+  private void render(){list.removeAllViews();for(int i=0;i<videos.size();i++){final int ix=i;JSONObject item=videos.get(i);CheckBox cb=new CheckBox(this);cb.setTextColor(Color.WHITE);cb.setText(item.optString("title",item.optString("description","Video "+(i+1))));cb.setChecked(selected.contains(i));cb.setOnCheckedChangeListener((v,on)->{if(on)selected.add(ix);else selected.remove(ix);});list.addView(cb);}}
   private void download(){
-    if(selected.isEmpty()){status.setText("请先选择视频");return;}
+    if(selected.isEmpty()){status.setText("Vui lòng chọn video trước");return;}
     ArrayList<Integer> queue=new ArrayList<>(selected);
-    status.setText("正在准备下载队列："+queue.size()+" 个视频");
+    status.setText("Đang chuẩn bị hàng đợi tải xuống: "+queue.size()+" video");
     new Thread(()->{
       int done=0,failed=0;
       for(int position=0;position<queue.size();position++){
@@ -90,11 +91,11 @@ public class FollowDownloadActivity extends Activity {
         HttpURLConnection conn=null;
         try{
           String source=item.optString("url","");
-          if(source.isEmpty())throw new Exception("缺少视频页面链接");
+          if(source.isEmpty())throw new Exception("Thiếu liên kết trang video");
           Uri parsed=Uri.parse(source);
           String host=parsed.getHost()==null?"":parsed.getHost().toLowerCase(Locale.ROOT);
           boolean valid=host.equals("douyin.com")||host.endsWith(".douyin.com")||host.equals("iesdouyin.com")||host.endsWith(".iesdouyin.com")||host.equals("kuaishou.com")||host.endsWith(".kuaishou.com")||host.equals("gifshow.com")||host.endsWith(".gifshow.com");
-          if(!valid)throw new Exception("视频链接不属于当前平台");
+          if(!valid)throw new Exception("Liên kết video không thuộc nền tảng đã chọn");
           String media=item.optString("download_url",item.optString("media_url",source));
           JSONObject payload=new JSONObject().put("source_url",source).put("video_url",media).put("provider",platform);
           byte[] body=payload.toString().getBytes("UTF-8");
@@ -106,10 +107,10 @@ public class FollowDownloadActivity extends Activity {
           if(code<200||code>=300){
             InputStream err=conn.getErrorStream();ByteArrayOutputStream msg=new ByteArrayOutputStream();
             if(err!=null){byte[] eb=new byte[2048];int en;while((en=err.read(eb))>0)msg.write(eb,0,en);}
-            throw new Exception("服务器下载失败 HTTP "+code+": "+msg.toString("UTF-8"));
+            throw new Exception("Máy chủ tải xuống thất bại, mã HTTP "+code+": "+msg.toString("UTF-8"));
           }
           String type=conn.getContentType()==null?"":conn.getContentType().toLowerCase(Locale.ROOT);
-          if(type.contains("text/html")||type.contains("application/json"))throw new Exception("服务器返回的不是视频文件");
+          if(type.contains("text/html")||type.contains("application/json"))throw new Exception("Máy chủ không trả về tệp video");
           String id=item.optString("id",String.valueOf(index)).replaceAll("[^A-Za-z0-9_-]","_");
           String name="ConTra_"+platform+"_"+id+".mp4";
           android.content.ContentValues values=new android.content.ContentValues();
@@ -117,9 +118,9 @@ public class FollowDownloadActivity extends Activity {
           values.put(android.provider.MediaStore.Video.Media.MIME_TYPE,"video/mp4");
           if(android.os.Build.VERSION.SDK_INT>=29){values.put(android.provider.MediaStore.Video.Media.RELATIVE_PATH,android.os.Environment.DIRECTORY_MOVIES+"/ConTra");values.put(android.provider.MediaStore.Video.Media.IS_PENDING,1);}
           android.net.Uri saved=getContentResolver().insert(android.provider.MediaStore.Video.Media.EXTERNAL_CONTENT_URI,values);
-          if(saved==null)throw new Exception("Android không tạo được tệp trong thư viện video");
+          if(saved==null)throw new Exception("Android không thể tạo tệp trong thư viện video");
           try(InputStream in=conn.getInputStream();OutputStream out=getContentResolver().openOutputStream(saved)){
-            if(out==null)throw new Exception("Không mở được tệp đích");
+            if(out==null)throw new Exception("Không thể mở tệp đích");
             byte[] buffer=new byte[65536];int n;while((n=in.read(buffer))!=-1)out.write(buffer,0,n);
           }catch(Exception e){getContentResolver().delete(saved,null,null);throw e;}
           if(android.os.Build.VERSION.SDK_INT>=29){android.content.ContentValues ready=new android.content.ContentValues();ready.put(android.provider.MediaStore.Video.Media.IS_PENDING,0);getContentResolver().update(saved,ready,null,null);}
