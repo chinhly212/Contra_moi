@@ -446,7 +446,7 @@
     .line 211
     .line 212
     .line 213
-    const/16 v13, 0x7a
+    const/16 v13, 0x4a
 
     .line 214
     .line 215
@@ -476,14 +476,14 @@
 
     .line 226
     .line 227
-    const/4 v7, 0x0
+    const/high16 v7, 0x40000000    # 2.0f
 
     .line 228
     move/from16 v20, v8
 
     .line 229
     .line 230
-    const/4 v8, 0x0
+    const/high16 v8, 0x41000000    # 8.0f
 
     .line 231
     move-object/from16 v21, v9
