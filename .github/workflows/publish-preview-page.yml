@@ -1,6 +1,10 @@
 name: Publish ConTra preview page
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/publish-preview-page.yml'
   workflow_dispatch:
 
 permissions:
