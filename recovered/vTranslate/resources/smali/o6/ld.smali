@@ -890,7 +890,7 @@
 
     .line 393
     :cond_20
-    sget-wide v7, Lib/a;->b:J
+    sget-wide v7, Lib/a;->c:J
 
     .line 394
     .line 395
