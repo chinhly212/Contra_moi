@@ -186,6 +186,13 @@
     :goto_2
     sget-object v2, La1/m;->a:La1/m;
 
+    const/high16 v3, 0x41a00000    # 20.0f
+    const/high16 v4, 0x41800000    # 16.0f
+    new-instance v24, Ly/n0;
+    invoke-direct {v24, v3, v4, v3, v4}, Ly/n0;-><init>(FFFF)V
+    invoke-static {v2, v24}, Landroidx/compose/foundation/layout/c;->h(La1/p;Ly/m0;)La1/p;
+    move-result-object v2
+
     .line 83
     .line 84
     const/high16 v5, 0x3f800000    # 1.0f
@@ -405,7 +412,7 @@
     move-object v9, v4
 
     .line 195
-    sget-wide v3, Lib/a;->b:J
+    sget-wide v3, Lib/a;->c:J
 
     .line 196
     .line 197
