@@ -1019,21 +1019,9 @@
 
     .line 485
     .line 486
-    if-eqz v14, :cond_f
-
-    .line 487
-    .line 488
-    sget-wide v5, Lib/a;->m:J
-
-    .line 489
-    .line 490
-    goto :goto_9
-
-    .line 491
-    :cond_f
+    # Flat selected state: no floating cyan circle around the middle AI tab.
     const-wide/16 v5, 0x0
 
-    .line 492
     :goto_9
     const-wide/high16 v7, 0x3ff8000000000000L    # 1.5
 
