@@ -1208,7 +1208,17 @@
         <item name="windowActionBar">false</item>
         <item name="windowNoTitle">true</item>
     </style>
-    <style name="Theme.vTranslate" parent="@android:style/Theme.Material.Light.NoActionBar" />
+    <style name="Theme.vTranslate" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/contra_background</item>
+        <item name="android:colorBackground">@color/contra_background</item>
+        <item name="android:textColorPrimary">@color/contra_title</item>
+        <item name="android:textColorSecondary">@color/contra_body</item>
+        <item name="android:colorAccent">@color/contra_active</item>
+        <item name="android:navigationBarColor">@color/contra_background</item>
+        <item name="android:statusBarColor">@color/contra_background</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
     <style name="ThemeOverlay.AppCompat" parent="@style/Base.ThemeOverlay.AppCompat" />
     <style name="ThemeOverlay.AppCompat.ActionBar" parent="@style/Base.ThemeOverlay.AppCompat.ActionBar" />
     <style name="ThemeOverlay.AppCompat.Dark" parent="@style/Base.ThemeOverlay.AppCompat.Dark" />
