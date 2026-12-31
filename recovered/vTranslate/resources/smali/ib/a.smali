@@ -53,7 +53,7 @@
 
     .line 11
     .line 12
-    const-wide v0, 0xfff4f6f9L
+    const-wide v0, 0xfff8fafcL
 
     .line 13
     .line 14
@@ -91,7 +91,7 @@
 
     .line 33
     .line 34
-    const-wide v0, 0xffe5e7ebL
+    const-wide v0, 0xffe2e8f0L
 
     .line 35
     .line 36
@@ -243,7 +243,7 @@
 
     .line 121
     .line 122
-    const-wide v2, 0xff4b5563L
+    const-wide v2, 0xff475569L
 
     .line 123
     .line 124
