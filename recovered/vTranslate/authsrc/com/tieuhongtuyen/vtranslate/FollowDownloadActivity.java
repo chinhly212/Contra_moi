@@ -58,10 +58,21 @@ public class FollowDownloadActivity extends Activity {
   private void scan(){
     final String link=account.getText().toString().trim();if(link.isEmpty()){account.setError("请输入个人主页链接");return;}if(cookie.isEmpty())cookie=getPreferences(0).getString("cookie_"+platform,"");if(cookie.isEmpty()){status.setText("请先登录平台账号并保存会话");return;}
     status.setText("正在读取账号信息…");new Thread(()->{try{
-      JSONObject result;
-      if(platform.equals("KUAISHOU")){JSONObject payload=new JSONObject().put("url",link).put("cookie",cookie).put("max_pages",1);result=request(SERVER+"/kuaishou/profile/videos",payload);JSONObject p=result.optJSONObject("profile");if(p!=null)main.post(()->profile.setText("账号："+p.optString("display_name")+"\nID："+p.optString("profile_id")+" · 视频："+p.optInt("video_count")+" · 粉丝："+p.optLong("follower_count")));}
-      else {String sec=secUid(link);JSONObject payload=new JSONObject().put("sec_uid",sec).put("cookie",cookie).put("since_timestamp",0).put("max_items",20).put("cursor","0");result=request(SERVER+"/douyin/profile/videos",payload);}
-      JSONArray arr=result.optJSONArray("videos");if(arr==null)throw new Exception("服务端未返回视频列表");videos.clear();for(int i=0;i<arr.length();i++)videos.add(arr.getJSONObject(i));selected.clear();main.post(()->{profile.setText("平台："+platform+" · 找到视频："+videos.size());status.setText("扫描完成");render();});
+      JSONArray arr=new JSONArray(); JSONObject first=null; String cursor="0"; boolean more=true; int pages=0;
+      while(more && pages<20){
+        JSONObject payload;
+        if(platform.equals("KUAISHOU")) payload=new JSONObject().put("url",link).put("cookie",cookie).put("max_pages",1).put("cursor",cursor).put("since_timestamp",0);
+        else payload=new JSONObject().put("sec_uid",secUid(link)).put("cookie",cookie).put("since_timestamp",0).put("max_items",20).put("cursor",cursor);
+        JSONObject page=request(SERVER+(platform.equals("KUAISHOU")?"/kuaishou/profile/videos":"/douyin/profile/videos"),payload);
+        if(first==null) first=page;
+        JSONArray entries=page.optJSONArray("videos"); if(entries!=null) for(int n=0;n<entries.length();n++) arr.put(entries.getJSONObject(n));
+        String next=page.optString("next_cursor");
+        more=page.optBoolean("has_more",false) && !next.isEmpty() && !next.equals("null") && !next.equals(cursor);
+        cursor=next; pages++;
+      }
+      JSONObject p=first==null?null:first.optJSONObject("profile");
+      if(p!=null){String name=platform.equals("KUAISHOU")?p.optString("display_name"):p.optString("nickname",p.optString("unique_id"));String id=platform.equals("KUAISHOU")?p.optString("profile_id"):p.optString("sec_uid");String followers=p.has("follower_count")?p.optString("follower_count"):"—";String count=p.has("video_count")?p.optString("video_count"):p.optString("aweme_count","—");main.post(()->profile.setText("账号："+name+"\\nID："+id+"\\n视频："+count+" · 粉丝："+followers));}
+      if(arr.length()==0)throw new Exception("服务端未返回视频列表");videos.clear();for(int i=0;i<arr.length();i++)videos.add(arr.getJSONObject(i));selected.clear();main.post(()->{status.setText("扫描完成，共 "+videos.size()+" 个视频");render();});
     }catch(Exception e){main.post(()->status.setText("扫描失败："+e.getMessage()));}}).start();
   }
   private String secUid(String link)throws Exception{Uri u=Uri.parse(link);String id=u.getQueryParameter("sec_uid");if(id!=null)return id;List<String> p=u.getPathSegments();for(int i=0;i<p.size()-1;i++)if(p.get(i).equals("user"))return p.get(i+1);throw new Exception("链接缺少 sec_uid，请使用包含 sec_uid 的主页链接");}
