@@ -45,7 +45,7 @@ def main():
     email = os.environ.get("CONTRA_TEST_EMAIL", "")
     password = os.environ.get("CONTRA_TEST_PASSWORD", "")
     if email and password:
-        email_valid = bool(re.fullmatch(r"[^\\s@]+@[^\\s@]+\\.[^\\s@]+", email))
+        email_valid = bool(re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", email))
         print("Test credentials configured; email format valid=" + str(email_valid).lower())
         if email_valid:
             # Stable Pixel 5 AVD coordinates. Use TAB to move focus after
