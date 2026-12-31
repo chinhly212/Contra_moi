@@ -1,11 +1,10 @@
-name: Publish ConTra preview page
+name: Publish ConTra main-screen preview
 
 on:
-  push:
+  workflow_run:
+    workflows: ["Build ConTra release APK (fixed signing key)"]
+    types: [completed]
     branches: [main]
-    paths:
-      - '.github/workflows/publish-preview-page.yml'
-  workflow_dispatch:
 
 permissions:
   actions: read
@@ -19,48 +18,57 @@ concurrency:
 
 jobs:
   publish:
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Download ConTra build #193 artifact
+      - name: Download screenshot from completed ConTra build
         uses: actions/download-artifact@v4
         with:
           repository: chinhly212/Contra_moi
-          run-id: 52971616741
+          run-id: ${{ github.event.workflow_run.id }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
           name: ConTra-release-apk
           path: artifact
 
-      - name: Prepare image page
+      - name: Prepare live preview page
+        shell: bash
         run: |
+          set -euo pipefail
           mkdir -p site
-          cp artifact/contra-preview-login.png site/contra-preview-login.png
-          cat > site/index.html <<'HTML'
+          test -s artifact/contra-preview-main.png
+          cp artifact/contra-preview-main.png site/contra-preview-main.png
+          if [ -f artifact/contra-preview-status.txt ] && grep -q '^main_screen$' artifact/contra-preview-status.txt; then
+            STATUS_TEXT="Đã xác nhận mở MainActivity trên Android Emulator."
+          else
+            STATUS_TEXT="Hiện ảnh đang ở màn hình đăng nhập. Hãy cấu hình test account secrets trong GitHub Actions để tự động vào màn hình chính."
+          fi
+          cat > site/index.html <<HTML
           <!doctype html>
           <html lang="vi">
           <head>
             <meta charset="utf-8">
             <meta name="viewport" content="width=device-width, initial-scale=1">
             <meta name="theme-color" content="#f2f2f7">
-            <title>ConTra – Ảnh xem trước build #193</title>
+            <title>ConTra – Xem trước màn hình chính</title>
             <style>
               * { box-sizing: border-box; }
               body { margin: 0; padding: 24px 14px 40px; background: #f2f2f7; color: #171717; font-family: system-ui, sans-serif; }
               main { max-width: 900px; margin: 0 auto; }
               h1 { font-size: 22px; margin: 0 0 6px; }
-              p { color: #666; margin: 0 0 18px; font-size: 14px; }
+              p { color: #666; margin: 0 0 18px; font-size: 14px; line-height: 1.5; }
               img { display: block; width: 100%; height: auto; border-radius: 14px; background: white; box-shadow: 0 3px 18px #00000012; }
               footer { margin-top: 14px; font-size: 12px; color: #777; }
             </style>
           </head>
           <body>
             <main>
-              <h1>ConTra – Ảnh xem trước</h1>
-              <p>Build #193 · Ảnh chụp từ Android Emulator</p>
-              <img src="./contra-preview-login.png" alt="Ảnh chụp màn hình ConTra build 193">
-              <footer>Ảnh thực tế của ứng dụng; đây là màn hình đăng nhập, chưa phải ảnh màn hình ba tab.</footer>
+              <h1>ConTra – Màn hình xem trước</h1>
+              <p>Build #${GITHUB_RUN_NUMBER:-latest} · ${STATUS_TEXT}</p>
+              <img src="./contra-preview-main.png" alt="Ảnh chụp màn hình ConTra trên Android Emulator">
+              <footer>Ảnh được chụp từ ứng dụng Android đang chạy trên Emulator; không phải ảnh mô phỏng.</footer>
             </main>
           </body>
           </html>
@@ -77,5 +85,3 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
-
-# Redeploy after GitHub Pages source was confirmed as GitHub Actions.
