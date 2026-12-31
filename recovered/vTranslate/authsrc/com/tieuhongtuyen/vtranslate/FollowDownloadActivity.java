@@ -78,5 +78,60 @@ public class FollowDownloadActivity extends Activity {
   private String secUid(String link)throws Exception{Uri u=Uri.parse(link);String id=u.getQueryParameter("sec_uid");if(id==null)id=u.getQueryParameter("sec_user_id");if(id==null)id=u.getQueryParameter("secUid");if(id!=null)return Uri.decode(id);List<String> p=u.getPathSegments();for(int i=0;i<p.size()-1;i++)if(p.get(i).equalsIgnoreCase("user"))return Uri.decode(p.get(i+1));String raw=link.trim();if(raw.matches("[A-Za-z0-9._~-]{12,256}"))return raw;throw new Exception("链接缺少有效的 sec_uid，请粘贴完整的抖音个人主页链接。");}
   private JSONObject request(String url,JSONObject data)throws Exception{HttpURLConnection c=(HttpURLConnection)new URL(url).openConnection();c.setConnectTimeout(30000);c.setReadTimeout(240000);c.setRequestMethod("POST");c.setDoOutput(true);c.setRequestProperty("Content-Type","application/json; charset=utf-8");c.setRequestProperty("Accept","application/json");byte[] b=data.toString().getBytes("UTF-8");c.getOutputStream().write(b);int code=c.getResponseCode();InputStream in=code>=200&&code<300?c.getInputStream():c.getErrorStream();ByteArrayOutputStream out=new ByteArrayOutputStream();byte[] buf=new byte[8192];int n;while((n=in.read(buf))>0)out.write(buf,0,n);c.disconnect();JSONObject j=new JSONObject(out.toString("UTF-8"));if(code<200||code>=300)throw new Exception(j.optString("detail","HTTP "+code));if(j.has("status")&&!j.optString("status").equals("success"))throw new Exception(j.optString("message","服务端未成功"));return j;}
   private void render(){list.removeAllViews();for(int i=0;i<videos.size();i++){final int ix=i;JSONObject item=videos.get(i);CheckBox cb=new CheckBox(this);cb.setTextColor(Color.WHITE);cb.setText(item.optString("title",item.optString("description","视频 "+(i+1))));cb.setChecked(selected.contains(i));cb.setOnCheckedChangeListener((v,on)->{if(on)selected.add(ix);else selected.remove(ix);});list.addView(cb);}}
-  private void download(){if(selected.isEmpty()){status.setText("请先选择视频");return;}int count=0,skipped=0;for(Integer i:new ArrayList<>(selected)){JSONObject item=videos.get(i);String url=item.optString("download_url",item.optString("media_url",""));if(url.isEmpty()||!(url.startsWith("https://")||url.startsWith("http://"))){skipped++;continue;}try{DownloadManager.Request r=new DownloadManager.Request(Uri.parse(url));r.setTitle("ConTra · "+item.optString("title","视频"));r.setDescription(platform+" 批量下载");r.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);r.setDestinationInExternalPublicDir(android.os.Environment.DIRECTORY_MOVIES,"ConTra/"+platform+"_"+item.optString("id",String.valueOf(i))+".mp4");((DownloadManager)getSystemService(Context.DOWNLOAD_SERVICE)).enqueue(r);count++;}catch(Exception ignored){skipped++;}}status.setText("已加入下载队列："+count+" 个；缺少直链跳过："+skipped+" 个。");}
+  private void download(){
+    if(selected.isEmpty()){status.setText("请先选择视频");return;}
+    ArrayList<Integer> queue=new ArrayList<>(selected);
+    status.setText("正在准备下载队列："+queue.size()+" 个视频");
+    new Thread(()->{
+      int done=0,failed=0;
+      for(int position=0;position<queue.size();position++){
+        int index=queue.get(position);
+        JSONObject item=videos.get(index);
+        HttpURLConnection conn=null;
+        try{
+          String source=item.optString("url","");
+          if(source.isEmpty())throw new Exception("缺少视频页面链接");
+          Uri parsed=Uri.parse(source);
+          String host=parsed.getHost()==null?"":parsed.getHost().toLowerCase(Locale.ROOT);
+          boolean valid=host.equals("douyin.com")||host.endsWith(".douyin.com")||host.equals("iesdouyin.com")||host.endsWith(".iesdouyin.com")||host.equals("kuaishou.com")||host.endsWith(".kuaishou.com")||host.equals("gifshow.com")||host.endsWith(".gifshow.com");
+          if(!valid)throw new Exception("视频链接不属于当前平台");
+          String media=item.optString("download_url",item.optString("media_url",source));
+          JSONObject payload=new JSONObject().put("source_url",source).put("video_url",media).put("provider",platform);
+          byte[] body=payload.toString().getBytes("UTF-8");
+          conn=(HttpURLConnection)new URL(SERVER+"/download/proxy").openConnection();
+          conn.setConnectTimeout(30000);conn.setReadTimeout(300000);conn.setRequestMethod("POST");conn.setDoOutput(true);
+          conn.setRequestProperty("Content-Type","application/json; charset=utf-8");conn.setRequestProperty("Accept","video/*, application/octet-stream");
+          conn.getOutputStream().write(body);
+          int code=conn.getResponseCode();
+          if(code<200||code>=300){
+            InputStream err=conn.getErrorStream();ByteArrayOutputStream msg=new ByteArrayOutputStream();
+            if(err!=null){byte[] eb=new byte[2048];int en;while((en=err.read(eb))>0)msg.write(eb,0,en);}
+            throw new Exception("服务器下载失败 HTTP "+code+": "+msg.toString("UTF-8"));
+          }
+          String type=conn.getContentType()==null?"":conn.getContentType().toLowerCase(Locale.ROOT);
+          if(type.contains("text/html")||type.contains("application/json"))throw new Exception("服务器返回的不是视频文件");
+          String id=item.optString("id",String.valueOf(index)).replaceAll("[^A-Za-z0-9_-]","_");
+          String name="ConTra_"+platform+"_"+id+".mp4";
+          android.content.ContentValues values=new android.content.ContentValues();
+          values.put(android.provider.MediaStore.Video.Media.DISPLAY_NAME,name);
+          values.put(android.provider.MediaStore.Video.Media.MIME_TYPE,"video/mp4");
+          if(android.os.Build.VERSION.SDK_INT>=29)values.put(android.provider.MediaStore.Video.Media.RELATIVE_PATH,android.os.Environment.DIRECTORY_MOVIES+"/ConTra");
+          android.net.Uri saved=getContentResolver().insert(android.provider.MediaStore.Video.Media.EXTERNAL_CONTENT_URI,values);
+          if(saved==null)throw new Exception("Android không tạo được tệp trong thư viện video");
+          try(InputStream in=conn.getInputStream();OutputStream out=getContentResolver().openOutputStream(saved)){
+            if(out==null)throw new Exception("Không mở được tệp đích");
+            byte[] buffer=new byte[65536];int n;while((n=in.read(buffer))!=-1)out.write(buffer,0,n);
+          }catch(Exception e){getContentResolver().delete(saved,null,null);throw e;}
+          done++;
+        }catch(Exception e){
+          failed++;final String message=e.getMessage()==null?"lỗi không xác định":e.getMessage();
+          main.post(()->status.setText("Một video tải thất bại: "+message));
+        }finally{if(conn!=null)conn.disconnect();}
+        final int completed=done,errors=failed,current=position+1,total=queue.size();
+        main.post(()->status.setText("Đang tải "+current+"/"+total+" · đã lưu "+completed+" · lỗi "+errors));
+      }
+      final int completed=done,errors=failed;
+      main.post(()->status.setText("Hoàn tất hàng đợi · đã lưu "+completed+" video · lỗi "+errors));
+    }).start();
+  }
 }
