@@ -1,0 +1,71 @@
+package com.tieuhongtuyen.vtranslate;
+
+import android.app.Activity;
+import android.app.DownloadManager;
+import android.content.Context;
+import android.net.Uri;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.webkit.CookieManager;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.view.View;
+import android.widget.*;
+import android.graphics.Color;
+import org.json.*;
+import java.net.*;
+import java.io.*;
+import java.util.*;
+
+public class FollowDownloadActivity extends Activity {
+  private String platform="DOUYIN", cookie="";
+  private EditText account;
+  private LinearLayout list;
+  private TextView status, profile;
+  private final ArrayList<JSONObject> videos=new ArrayList<>();
+  private final HashSet<Integer> selected=new HashSet<>();
+  private final Handler main=new Handler(Looper.getMainLooper());
+  private static final String SERVER="https://ai-video-server-59tj.onrender.com";
+
+  public void onCreate(Bundle b){super.onCreate(b); build();}
+  private TextView text(String s,int size){TextView t=new TextView(this);t.setText(s);t.setTextSize(size);t.setTextColor(Color.WHITE);t.setPadding(12,10,12,10);return t;}
+  private Button button(String s){Button b=new Button(this);b.setText(s);return b;}
+  private void build(){
+    ScrollView scroll=new ScrollView(this); LinearLayout root=new LinearLayout(this);root.setOrientation(1);root.setPadding(16,12,16,24);root.setBackgroundColor(Color.rgb(13,17,29));scroll.addView(root);
+    root.addView(text("关注与批量下载",24));root.addView(text("选择平台 · 登录账号 · 扫描视频 · 批量保存",13));
+    LinearLayout row=new LinearLayout(this);
+    Button dy=button("抖音 Douyin"),ks=button("快手 Kuaishou");row.addView(dy,new LinearLayout.LayoutParams(0,-2,1));row.addView(ks,new LinearLayout.LayoutParams(0,-2,1));root.addView(row);
+    dy.setOnClickListener(v->{platform="DOUYIN";updatePlatform(dy,ks);});ks.setOnClickListener(v->{platform="KUAISHOU";updatePlatform(dy,ks);});updatePlatform(dy,ks);
+    Button login=button("登录平台账号");root.addView(login);login.setOnClickListener(v->login());
+    account=new EditText(this);account.setSingleLine(true);account.setTextColor(Color.WHITE);account.setHintTextColor(Color.LTGRAY);account.setHint("粘贴抖音 / 快手个人主页链接");root.addView(account);
+    Button scan=button("获取账号信息并扫描视频");root.addView(scan);scan.setOnClickListener(v->scan());
+    profile=text("尚未连接账号",14);root.addView(profile);
+    LinearLayout actions=new LinearLayout(this);Button all=button("全选 / 取消全选"),down=button("批量下载所选");actions.addView(all,new LinearLayout.LayoutParams(0,-2,1));actions.addView(down,new LinearLayout.LayoutParams(0,-2,1));root.addView(actions);
+    all.setOnClickListener(v->{if(selected.size()==videos.size())selected.clear();else{selected.clear();for(int i=0;i<videos.size();i++)selected.add(i);}render();});
+    down.setOnClickListener(v->download());status=text("等待操作",13);root.addView(status);
+    list=new LinearLayout(this);list.setOrientation(1);root.addView(list);setContentView(scroll);
+    cookie=getPreferences(0).getString("cookie_"+platform,"");
+  }
+  private void updatePlatform(Button dy,Button ks){dy.setAlpha(platform.equals("DOUYIN")?1f:.55f);ks.setAlpha(platform.equals("KUAISHOU")?1f:.55f);cookie=getPreferences(0).getString("cookie_"+platform,"");}
+  private void login(){
+    final android.app.Dialog d=new android.app.Dialog(this);LinearLayout box=new LinearLayout(this);box.setOrientation(1);
+    TextView tip=text("请在官方页面完成登录。应用只读取当前 WebView 的会话 Cookie，不会读取或保存密码。",14);tip.setTextColor(Color.DKGRAY);box.addView(tip);
+    WebView web=new WebView(this);web.getSettings().setJavaScriptEnabled(true);web.getSettings().setDomStorageEnabled(true);web.setWebViewClient(new WebViewClient());
+    web.loadUrl(platform.equals("DOUYIN")?"https://www.douyin.com/":"https://www.kuaishou.com/account/login/");box.addView(web,new LinearLayout.LayoutParams(-1,0,1));
+    Button save=button("保存当前登录会话");box.addView(save);save.setOnClickListener(v->{String url=platform.equals("DOUYIN")?"https://www.douyin.com":"https://www.kuaishou.com";cookie=CookieManager.getInstance().getCookie(url);if(cookie==null||cookie.trim().isEmpty()){Toast.makeText(this,"未检测到会话，请确认已登录",0).show();return;}getPreferences(0).edit().putString("cookie_"+platform,cookie).apply();status.setText("已保存会话（本机）");d.dismiss();});d.setContentView(box);d.show();d.getWindow().setLayout(-1,-1);
+  }
+  private void scan(){
+    final String link=account.getText().toString().trim();if(link.isEmpty()){account.setError("请输入个人主页链接");return;}if(cookie.isEmpty())cookie=getPreferences(0).getString("cookie_"+platform,"");if(cookie.isEmpty()){status.setText("请先登录平台账号并保存会话");return;}
+    status.setText("正在读取账号信息…");new Thread(()->{try{
+      JSONObject result;
+      if(platform.equals("KUAISHOU")){JSONObject payload=new JSONObject().put("url",link).put("cookie",cookie).put("max_pages",1);result=request(SERVER+"/kuaishou/profile/videos",payload);JSONObject p=result.optJSONObject("profile");if(p!=null)main.post(()->profile.setText("账号："+p.optString("display_name")+"\nID："+p.optString("profile_id")+" · 视频："+p.optInt("video_count")+" · 粉丝："+p.optLong("follower_count")));}
+      else {String sec=secUid(link);JSONObject payload=new JSONObject().put("sec_uid",sec).put("cookie",cookie).put("since_timestamp",0).put("max_items",20).put("cursor","0");result=request(SERVER+"/douyin/profile/videos",payload);}
+      JSONArray arr=result.optJSONArray("videos");if(arr==null)throw new Exception("服务端未返回视频列表");videos.clear();for(int i=0;i<arr.length();i++)videos.add(arr.getJSONObject(i));selected.clear();main.post(()->{profile.setText("平台："+platform+" · 找到视频："+videos.size());status.setText("扫描完成");render();});
+    }catch(Exception e){main.post(()->status.setText("扫描失败："+e.getMessage()));}}).start();
+  }
+  private String secUid(String link)throws Exception{Uri u=Uri.parse(link);String id=u.getQueryParameter("sec_uid");if(id!=null)return id;List<String> p=u.getPathSegments();for(int i=0;i<p.size()-1;i++)if(p.get(i).equals("user"))return p.get(i+1);throw new Exception("链接缺少 sec_uid，请使用包含 sec_uid 的主页链接");}
+  private JSONObject request(String url,JSONObject data)throws Exception{HttpURLConnection c=(HttpURLConnection)new URL(url).openConnection();c.setConnectTimeout(30000);c.setReadTimeout(240000);c.setRequestMethod("POST");c.setDoOutput(true);c.setRequestProperty("Content-Type","application/json; charset=utf-8");c.setRequestProperty("Accept","application/json");byte[] b=data.toString().getBytes("UTF-8");c.getOutputStream().write(b);int code=c.getResponseCode();InputStream in=code>=200&&code<300?c.getInputStream():c.getErrorStream();ByteArrayOutputStream out=new ByteArrayOutputStream();byte[] buf=new byte[8192];int n;while((n=in.read(buf))>0)out.write(buf,0,n);c.disconnect();JSONObject j=new JSONObject(out.toString("UTF-8"));if(code<200||code>=300)throw new Exception(j.optString("detail","HTTP "+code));if(j.has("status")&&!j.optString("status").equals("success"))throw new Exception(j.optString("message","服务端未成功"));return j;}
+  private void render(){list.removeAllViews();for(int i=0;i<videos.size();i++){final int ix=i;JSONObject item=videos.get(i);CheckBox cb=new CheckBox(this);cb.setTextColor(Color.WHITE);cb.setText(item.optString("title",item.optString("description","视频 "+(i+1))));cb.setChecked(selected.contains(i));cb.setOnCheckedChangeListener((v,on)->{if(on)selected.add(ix);else selected.remove(ix);});list.addView(cb);}}
+  private void download(){if(selected.isEmpty()){status.setText("请先选择视频");return;}int count=0;for(Integer i:new ArrayList<>(selected)){JSONObject item=videos.get(i);String url=item.optString("download_url",item.optString("url",""));if(url.isEmpty())continue;try{DownloadManager.Request r=new DownloadManager.Request(Uri.parse(url));r.setTitle("ConTra · "+item.optString("title","视频"));r.setDescription(platform+" 批量下载");r.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);r.setDestinationInExternalPublicDir(android.os.Environment.DIRECTORY_MOVIES,"ConTra/"+platform+"_"+item.optString("id",String.valueOf(i))+".mp4");((DownloadManager)getSystemService(Context.DOWNLOAD_SERVICE)).enqueue(r);count++;}catch(Exception ignored){}}status.setText("已加入系统下载队列："+count+" 个；若为 0，接口可能未提供可下载直链。");}
+}
