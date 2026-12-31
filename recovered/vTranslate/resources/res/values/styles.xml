@@ -1218,6 +1218,12 @@
         <item name="android:statusBarColor">@color/contra_background</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:forceDarkAllowed">false</item>
+        <item name="android:windowActionModeOverlay">true</item>
+        <item name="android:colorControlNormal">@color/contra_body</item>
+        <item name="android:colorControlActivated">@color/contra_active</item>
+        <item name="android:colorControlHighlight">@color/contra_active_background</item>
+        <item name="android:windowBackgroundFallback">@color/contra_background</item>
     </style>
     <style name="ThemeOverlay.AppCompat" parent="@style/Base.ThemeOverlay.AppCompat" />
     <style name="ThemeOverlay.AppCompat.ActionBar" parent="@style/Base.ThemeOverlay.AppCompat.ActionBar" />
