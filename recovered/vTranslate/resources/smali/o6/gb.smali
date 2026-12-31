@@ -188,9 +188,9 @@
 
     const/high16 v3, 0x41a00000    # 20.0f
     const/high16 v4, 0x41800000    # 16.0f
-    new-instance v24, Ly/n0;
-    invoke-direct {v24, v3, v4, v3, v4}, Ly/n0;-><init>(FFFF)V
-    invoke-static {v2, v24}, Landroidx/compose/foundation/layout/c;->h(La1/p;Ly/m0;)La1/p;
+    new-instance v10, Ly/n0;
+    invoke-direct {v10, v3, v4, v3, v4}, Ly/n0;-><init>(FFFF)V
+    invoke-static {v2, v10}, Landroidx/compose/foundation/layout/c;->h(La1/p;Ly/m0;)La1/p;
     move-result-object v2
 
     .line 83
