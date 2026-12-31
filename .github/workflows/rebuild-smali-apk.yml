@@ -287,29 +287,7 @@ jobs:
               echo "Test credentials are configured; attempting app sign-in without printing credentials."
               adb shell uiautomator dump /sdcard/contra-window.xml >/dev/null 2>&1 || true
               adb pull /sdcard/contra-window.xml "$RUNNER_TEMP/contra-window.xml" >/dev/null 2>&1 || true
-              python3 - "$RUNNER_TEMP/contra-window.xml" <<'PY'
-            import subprocess, sys, xml.etree.ElementTree as ET
-            root=ET.parse(sys.argv[1]).getroot()
-            fields=[]
-            for node in root.iter("node"):
-                if node.attrib.get("class","").endswith("EditText"):
-                    b=node.attrib.get("bounds","")
-                    if b:
-                        nums=[int(x) for x in __import__("re").findall(r"-?\d+",b)]
-                        if len(nums)==4: fields.append(((nums[0]+nums[2])//2,(nums[1]+nums[3])//2))
-            if len(fields)<2: raise SystemExit("Login form did not expose two editable fields.")
-            for x,y in fields[:2]: print(f"{x},{y}")
-            PY
-              mapfile -t FIELD_POS < <(python3 - "$RUNNER_TEMP/contra-window.xml" <<'PY'
-            import re,sys,xml.etree.ElementTree as ET
-            root=ET.parse(sys.argv[1]).getroot()
-            for n in root.iter("node"):
-                if n.attrib.get("class","").endswith("EditText"):
-                    m=re.search(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]",n.attrib.get("bounds",""))
-                    if m:
-                        a,b,c,d=map(int,m.groups()); print(f"{(a+c)//2},{(b+d)//2}")
-            PY
-            )
+              mapfile -t FIELD_POS < <(python3 -c 'import re,sys,xml.etree.ElementTree as E; r=E.parse(sys.argv[1]).getroot(); [print(",".join(str(v) for v in ((lambda a,b,c,d: ((a+c)//2,(b+d)//2))(*map(int,m.groups())))(*m.groups()))) for n in r.iter("node") if n.attrib.get("class","").endswith("EditText") for m in [re.search(r"\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]",n.attrib.get("bounds",""))] if m]' "$RUNNER_TEMP/contra-window.xml")
               test "${#FIELD_POS[@]}" -ge 2
               IFS=, read -r EX EY <<< "${FIELD_POS[0]}"
               adb shell input tap "$EX" "$EY"
@@ -321,16 +299,7 @@ jobs:
               sleep 2
               adb shell uiautomator dump /sdcard/contra-window.xml >/dev/null 2>&1 || true
               adb pull /sdcard/contra-window.xml "$RUNNER_TEMP/contra-window.xml" >/dev/null 2>&1 || true
-              BUTTON_POS="$(python3 - "$RUNNER_TEMP/contra-window.xml" <<'PY'
-            import re,sys,xml.etree.ElementTree as ET
-            root=ET.parse(sys.argv[1]).getroot()
-            for n in root.iter("node"):
-                if "Đăng nhập" in n.attrib.get("text",""):
-                    m=re.search(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]",n.attrib.get("bounds",""))
-                    if m:
-                        a,b,c,d=map(int,m.groups()); print(f"{(a+c)//2},{(b+d)//2}"); break
-            PY
-            )"
+              BUTTON_POS="$(python3 -c 'import re,sys,xml.etree.ElementTree as E; r=E.parse(sys.argv[1]).getroot(); [(lambda a,b,c,d: print(f"{(a+c)//2},{(b+d)//2}"))(*map(int,m.groups())) for n in r.iter("node") if "Đăng nhập" in n.attrib.get("text","") for m in [re.search(r"\\[(\\d+),(\\d+)\\]\\[(\\d+),(\\d+)\\]",n.attrib.get("bounds",""))] if m][:1]' "$RUNNER_TEMP/contra-window.xml")"
               if [ -n "$BUTTON_POS" ]; then
                 IFS=, read -r BX BY <<< "$BUTTON_POS"
                 adb shell input tap "$BX" "$BY"
@@ -339,7 +308,7 @@ jobs:
               fi
               sleep 20
             else
-              echo "No CONTRA_TEST_EMAIL / CONTRA_TEST_PASSWORD repository secrets; capturing the login screen only."
+              echo "No test account secrets; capturing the login screen only."
             fi
 
             adb shell dumpsys activity activities > "$RUNNER_TEMP/emulator-activities.txt"
