@@ -45,49 +45,42 @@ def main():
     email = os.environ.get("CONTRA_TEST_EMAIL", "")
     password = os.environ.get("CONTRA_TEST_PASSWORD", "")
     if email and password:
-        print("Test credentials configured; attempting sign-in without printing credentials.")
-        root = dump_ui()
-        nodes = [] if root is None else list(root.iter("node"))
-        password_node = next((n for n in nodes
-                              if n.attrib.get("class", "").endswith("EditText")
-                              and n.attrib.get("password", "").lower() == "true"
-                              and center(n.attrib.get("bounds"))), None)
-        email_node = next((n for n in nodes
-                           if n.attrib.get("class", "").endswith("EditText")
-                           and n.attrib.get("password", "").lower() != "true"
-                           and center(n.attrib.get("bounds"))), None)
-
-        # Prefer semantic UIAutomator attributes. The fixed-coordinate fallback
-        # matches the checked Pixel 5 AVD display (1080x2340).
-        email_pos = center(email_node.attrib.get("bounds")) if email_node is not None else (540, 1065)
-        password_pos = center(password_node.attrib.get("bounds")) if password_node is not None else (540, 1248)
-        print("Login field targets resolved: email=" + ("UI node" if email_node is not None else "screen fallback")
-              + ", password=" + ("password UI node" if password_node is not None else "screen fallback"))
-
-        for (x, y), value in ((email_pos, email), (password_pos, password)):
-            adb("shell", "input", "tap", str(x), str(y))
+        email_valid = bool(re.fullmatch(r"[^\\s@]+@[^\\s@]+\\.[^\\s@]+", email))
+        print("Test credentials configured; email format valid=" + str(email_valid).lower())
+        if email_valid:
+            # Stable Pixel 5 AVD coordinates. Use TAB to move focus after
+            # the email field; opening the keyboard changes the layout bounds.
+            adb("shell", "input", "tap", "540", "1065")
             time.sleep(0.5)
-            adb("shell", "input", "keycombination", "113", "29", check=False)
-            adb("shell", "input", "keyevent", "67", check=False)
-            adb("shell", "input", "text", value.replace(" ", "%s"))
+            adb("shell", "input", "keyevent", "KEYCODE_MOVE_END", check=False)
+            adb("shell", "input", "keyevent", "KEYCODE_CTRL_A", check=False)
+            adb("shell", "input", "keyevent", "KEYCODE_DEL", check=False)
+            adb("shell", "input", "text", email.replace(" ", "%s"))
             time.sleep(0.5)
-
-        adb("shell", "input", "keyevent", "4")
-        time.sleep(2)
-        root = dump_ui()
-        button = None if root is None else next((
-            center(n.attrib.get("bounds"))
-            for n in root.iter("node")
-            if "Đăng nhập" in n.attrib.get("text", "")
-            and center(n.attrib.get("bounds"))
-        ), None)
-        if button:
+            adb("shell", "input", "keyevent", "KEYCODE_TAB")
+            time.sleep(0.5)
+            adb("shell", "input", "keyevent", "KEYCODE_CTRL_A", check=False)
+            adb("shell", "input", "keyevent", "KEYCODE_DEL", check=False)
+            adb("shell", "input", "text", password.replace(" ", "%s"))
+            time.sleep(0.5)
+            adb("shell", "input", "keyevent", "KEYCODE_BACK")
+            time.sleep(2)
+            root = dump_ui()
+            button = None if root is None else next((
+                center(n.attrib.get("bounds"))
+                for n in root.iter("node")
+                if "Đăng nhập" in n.attrib.get("text", "")
+                and center(n.attrib.get("bounds"))
+            ), None)
+            if button is None:
+                button = (540, 1488)
+                print("Login button UI node unavailable; using verified screen position.")
             adb("shell", "input", "tap", str(button[0]), str(button[1]))
             time.sleep(25)
         else:
-            print("Sign-in button not found; preserving current screen.")
+            print("Test email secret is not a valid email address; sign-in skipped.")
     else:
-        print("No test account secrets; capturing login screen.")
+        print("Test account secrets missing; capturing login screen.")
 
     activities = adb("shell", "dumpsys", "activity", "activities")
     (TMP / "emulator-activities.txt").write_text(activities, encoding="utf-8")
