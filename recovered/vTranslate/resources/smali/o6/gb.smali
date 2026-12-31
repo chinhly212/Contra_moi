@@ -186,7 +186,7 @@
     :goto_2
     sget-object v2, La1/m;->a:La1/m;
 
-    const/high16 v3, 0x41a00000    # 20.0f
+    const/high16 v3, 0x41c00000    # 24.0f
     const/high16 v4, 0x41800000    # 16.0f
     new-instance v10, Ly/n0;
     invoke-direct {v10, v3, v4, v3, v4}, Ly/n0;-><init>(FFFF)V
@@ -640,7 +640,7 @@
     move-result v14
 
     .line 297
-    const/16 v3, -0xe
+    const/4 v3, 0x0
 
     .line 298
     .line 299
