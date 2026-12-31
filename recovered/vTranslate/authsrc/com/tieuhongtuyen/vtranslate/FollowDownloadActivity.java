@@ -58,7 +58,7 @@ public class FollowDownloadActivity extends Activity {
   private void scan(){
     final String link=account.getText().toString().trim();if(link.isEmpty()){account.setError("请输入个人主页链接");return;}if(cookie.isEmpty())cookie=getPreferences(0).getString("cookie_"+platform,"");if(cookie.isEmpty()){status.setText("请先登录平台账号并保存会话");return;}
     status.setText("正在读取账号信息…");new Thread(()->{try{
-      JSONArray arr=new JSONArray(); JSONObject first=null; String cursor="0"; boolean more=true; int pages=0;
+      JSONArray arr=new JSONArray(); JSONObject first=null; String cursor="0"; boolean more=true; int pages=0; long since=0L; if(platform.equals("KUAISHOU")){java.util.Calendar day=java.util.Calendar.getInstance();day.set(java.util.Calendar.HOUR_OF_DAY,0);day.set(java.util.Calendar.MINUTE,0);day.set(java.util.Calendar.SECOND,0);day.set(java.util.Calendar.MILLISECOND,0);since=day.getTimeInMillis();}
       while(more && pages<20){
         JSONObject payload;
         if(platform.equals("KUAISHOU")) payload=new JSONObject().put("url",link).put("cookie",cookie).put("max_pages",1).put("cursor",cursor).put("since_timestamp",0);
@@ -68,10 +68,10 @@ public class FollowDownloadActivity extends Activity {
         JSONArray entries=page.optJSONArray("videos"); if(entries!=null) for(int n=0;n<entries.length();n++) arr.put(entries.getJSONObject(n));
         String next=page.optString("next_cursor");
         more=page.optBoolean("has_more",false) && !next.isEmpty() && !next.equals("null") && !next.equals(cursor);
-        cursor=next; pages++;
+        cursor=next; pages++; if(more && platform.equals("KUAISHOU")) try{Thread.sleep(900L);}catch(InterruptedException interrupted){Thread.currentThread().interrupt();throw new Exception("Quét bị gián đoạn");}
       }
       JSONObject p=first==null?null:first.optJSONObject("profile");
-      if(p!=null){String name=platform.equals("KUAISHOU")?p.optString("display_name"):p.optString("nickname",p.optString("unique_id"));String id=platform.equals("KUAISHOU")?p.optString("profile_id"):p.optString("sec_uid");String followers=p.has("follower_count")?p.optString("follower_count"):"—";String count=p.has("video_count")?p.optString("video_count"):p.optString("aweme_count","—");main.post(()->profile.setText("账号："+name+"\\nID："+id+"\\n视频："+count+" · 粉丝："+followers));}
+      if(p!=null){String name=platform.equals("KUAISHOU")?p.optString("display_name"):p.optString("nickname",p.optString("unique_id"));String id=platform.equals("KUAISHOU")?p.optString("profile_id"):p.optString("sec_uid");String followers=p.has("follower_count")?p.optString("follower_count"):"—";String following=p.has("following_count")?p.optString("following_count"):"—";String count=p.has("video_count")?p.optString("video_count"):p.optString("aweme_count","—");String desc=p.optString("description",p.optString("signature",""));main.post(()->profile.setText("账号："+name+"\\nID："+id+"\\n视频："+count+" · 粉丝："+followers+" · 关注："+following+(desc.isEmpty()?"":"\\n简介："+desc)));}
       if(arr.length()==0)throw new Exception("服务端未返回视频列表");videos.clear();for(int i=0;i<arr.length();i++)videos.add(arr.getJSONObject(i));selected.clear();main.post(()->{status.setText("扫描完成，共 "+videos.size()+" 个视频");render();});
     }catch(Exception e){main.post(()->status.setText("扫描失败："+e.getMessage()));}}).start();
   }
