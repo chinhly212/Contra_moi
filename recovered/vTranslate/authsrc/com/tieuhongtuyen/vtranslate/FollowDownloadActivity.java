@@ -76,7 +76,7 @@ public class FollowDownloadActivity extends Activity {
     }catch(Exception e){main.post(()->status.setText("扫描失败："+e.getMessage()));}}).start();
   }
   private String secUid(String link)throws Exception{Uri u=Uri.parse(link);String id=u.getQueryParameter("sec_uid");if(id==null)id=u.getQueryParameter("sec_user_id");if(id==null)id=u.getQueryParameter("secUid");if(id!=null)return Uri.decode(id);List<String> p=u.getPathSegments();for(int i=0;i<p.size()-1;i++)if(p.get(i).equalsIgnoreCase("user"))return Uri.decode(p.get(i+1));String raw=link.trim();if(raw.matches("[A-Za-z0-9._~-]{12,256}"))return raw;throw new Exception("链接缺少有效的 sec_uid，请粘贴完整的抖音个人主页链接。");}
-  private JSONObject request(String url,JSONObject data)throws Exception{HttpURLConnection c=(HttpURLConnection)new URL(url).openConnection();c.setConnectTimeout(30000);c.setReadTimeout(240000);c.setRequestMethod("POST");c.setDoOutput(true);c.setRequestProperty("Content-Type","application/json; charset=utf-8");c.setRequestProperty("Accept","application/json");byte[] b=data.toString().getBytes("UTF-8");c.getOutputStream().write(b);int code=c.getResponseCode();InputStream in=code>=200&&code<300?c.getInputStream():c.getErrorStream();ByteArrayOutputStream out=new ByteArrayOutputStream();byte[] buf=new byte[8192];int n;while((n=in.read(buf))>0)out.write(buf,0,n);c.disconnect();JSONObject j=new JSONObject(out.toString("UTF-8"));if(code<200||code>=300)throw new Exception(j.optString("detail","HTTP "+code));if(j.has("status")&&!j.optString("status").equals("success"))throw new Exception(j.optString("message","服务端未成功"));return j;}
+  private JSONObject request(String url,JSONObject data)throws Exception{HttpURLConnection c=(HttpURLConnection)new URL(url).openConnection();c.setConnectTimeout(30000);c.setReadTimeout(240000);c.setRequestMethod("POST");c.setDoOutput(true);c.setRequestProperty("Content-Type","application/json; charset=utf-8");c.setRequestProperty("Accept","application/json");byte[] b=data.toString().getBytes("UTF-8");try(OutputStream requestOut=c.getOutputStream()){requestOut.write(b);requestOut.flush();}int code=c.getResponseCode();InputStream in=code>=200&&code<300?c.getInputStream():c.getErrorStream();ByteArrayOutputStream out=new ByteArrayOutputStream();byte[] buf=new byte[8192];int n;while((n=in.read(buf))>0)out.write(buf,0,n);c.disconnect();JSONObject j=new JSONObject(out.toString("UTF-8"));if(code<200||code>=300)throw new Exception(j.optString("detail","HTTP "+code));if(j.has("status")&&!j.optString("status").equals("success"))throw new Exception(j.optString("message","服务端未成功"));return j;}
   private void render(){list.removeAllViews();for(int i=0;i<videos.size();i++){final int ix=i;JSONObject item=videos.get(i);CheckBox cb=new CheckBox(this);cb.setTextColor(Color.WHITE);cb.setText(item.optString("title",item.optString("description","视频 "+(i+1))));cb.setChecked(selected.contains(i));cb.setOnCheckedChangeListener((v,on)->{if(on)selected.add(ix);else selected.remove(ix);});list.addView(cb);}}
   private void download(){
     if(selected.isEmpty()){status.setText("请先选择视频");return;}
@@ -115,13 +115,14 @@ public class FollowDownloadActivity extends Activity {
           android.content.ContentValues values=new android.content.ContentValues();
           values.put(android.provider.MediaStore.Video.Media.DISPLAY_NAME,name);
           values.put(android.provider.MediaStore.Video.Media.MIME_TYPE,"video/mp4");
-          if(android.os.Build.VERSION.SDK_INT>=29)values.put(android.provider.MediaStore.Video.Media.RELATIVE_PATH,android.os.Environment.DIRECTORY_MOVIES+"/ConTra");
+          if(android.os.Build.VERSION.SDK_INT>=29){values.put(android.provider.MediaStore.Video.Media.RELATIVE_PATH,android.os.Environment.DIRECTORY_MOVIES+"/ConTra");values.put(android.provider.MediaStore.Video.Media.IS_PENDING,1);}
           android.net.Uri saved=getContentResolver().insert(android.provider.MediaStore.Video.Media.EXTERNAL_CONTENT_URI,values);
           if(saved==null)throw new Exception("Android không tạo được tệp trong thư viện video");
           try(InputStream in=conn.getInputStream();OutputStream out=getContentResolver().openOutputStream(saved)){
             if(out==null)throw new Exception("Không mở được tệp đích");
             byte[] buffer=new byte[65536];int n;while((n=in.read(buffer))!=-1)out.write(buffer,0,n);
           }catch(Exception e){getContentResolver().delete(saved,null,null);throw e;}
+          if(android.os.Build.VERSION.SDK_INT>=29){android.content.ContentValues ready=new android.content.ContentValues();ready.put(android.provider.MediaStore.Video.Media.IS_PENDING,0);getContentResolver().update(saved,ready,null,null);}
           done++;
         }catch(Exception e){
           failed++;final String message=e.getMessage()==null?"lỗi không xác định":e.getMessage();
