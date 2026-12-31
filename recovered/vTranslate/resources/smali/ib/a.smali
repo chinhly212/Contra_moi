@@ -28,6 +28,8 @@
 
 .field public static final l:J
 
+.field public static final m:J
+
 
 # direct methods
 .method static constructor <clinit>()V
@@ -262,6 +264,11 @@
 
     .line 132
     .line 133
+    const-wide v2, 0xffe0f2feL
+    invoke-static {v2, v3}, Lg1/f0;->c(J)J
+    move-result-wide v2
+    sput-wide v2, Lib/a;->m:J
+
     invoke-static {v0, v1}, Lg1/f0;->c(J)J
 
     .line 134
