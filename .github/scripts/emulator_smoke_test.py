@@ -47,32 +47,45 @@ def main():
     if email and password:
         print("Test credentials configured; attempting sign-in without printing credentials.")
         root = dump_ui()
-        fields = [] if root is None else [
+        nodes = [] if root is None else list(root.iter("node"))
+        password_node = next((n for n in nodes
+                              if n.attrib.get("class", "").endswith("EditText")
+                              and n.attrib.get("password", "").lower() == "true"
+                              and center(n.attrib.get("bounds"))), None)
+        email_node = next((n for n in nodes
+                           if n.attrib.get("class", "").endswith("EditText")
+                           and n.attrib.get("password", "").lower() != "true"
+                           and center(n.attrib.get("bounds"))), None)
+
+        # Prefer semantic UIAutomator attributes. The fixed-coordinate fallback
+        # matches the checked Pixel 5 AVD display (1080x2340).
+        email_pos = center(email_node.attrib.get("bounds")) if email_node is not None else (540, 1065)
+        password_pos = center(password_node.attrib.get("bounds")) if password_node is not None else (540, 1248)
+        print("Login field targets resolved: email=" + ("UI node" if email_node is not None else "screen fallback")
+              + ", password=" + ("password UI node" if password_node is not None else "screen fallback"))
+
+        for (x, y), value in ((email_pos, email), (password_pos, password)):
+            adb("shell", "input", "tap", str(x), str(y))
+            time.sleep(0.5)
+            adb("shell", "input", "keycombination", "113", "29", check=False)
+            adb("shell", "input", "keyevent", "67", check=False)
+            adb("shell", "input", "text", value.replace(" ", "%s"))
+            time.sleep(0.5)
+
+        adb("shell", "input", "keyevent", "4")
+        time.sleep(2)
+        root = dump_ui()
+        button = None if root is None else next((
             center(n.attrib.get("bounds"))
             for n in root.iter("node")
-            if n.attrib.get("class", "").endswith("EditText")
-        ]
-        fields = [p for p in fields if p]
-        if len(fields) >= 2:
-            for (x, y), value in zip(fields[:2], (email, password)):
-                adb("shell", "input", "tap", str(x), str(y))
-                adb("shell", "input", "text", value.replace(" ", "%s"))
-            adb("shell", "input", "keyevent", "4")
-            time.sleep(2)
-            root = dump_ui()
-            button = None if root is None else next((
-                center(n.attrib.get("bounds"))
-                for n in root.iter("node")
-                if "Đăng nhập" in n.attrib.get("text", "")
-                and center(n.attrib.get("bounds"))
-            ), None)
-            if button:
-                adb("shell", "input", "tap", str(button[0]), str(button[1]))
-                time.sleep(25)
-            else:
-                print("Sign-in button not found; preserving current screen.")
+            if "Đăng nhập" in n.attrib.get("text", "")
+            and center(n.attrib.get("bounds"))
+        ), None)
+        if button:
+            adb("shell", "input", "tap", str(button[0]), str(button[1]))
+            time.sleep(25)
         else:
-            print("Login fields not found; preserving current screen.")
+            print("Sign-in button not found; preserving current screen.")
     else:
         print("No test account secrets; capturing login screen.")
 
