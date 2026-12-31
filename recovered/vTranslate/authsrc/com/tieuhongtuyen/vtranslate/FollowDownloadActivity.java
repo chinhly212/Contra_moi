@@ -101,7 +101,7 @@ public class FollowDownloadActivity extends Activity {
           conn=(HttpURLConnection)new URL(SERVER+"/download/proxy").openConnection();
           conn.setConnectTimeout(30000);conn.setReadTimeout(300000);conn.setRequestMethod("POST");conn.setDoOutput(true);
           conn.setRequestProperty("Content-Type","application/json; charset=utf-8");conn.setRequestProperty("Accept","video/*, application/octet-stream");
-          conn.getOutputStream().write(body);
+          try(OutputStream requestOut=conn.getOutputStream()){requestOut.write(body);requestOut.flush();}
           int code=conn.getResponseCode();
           if(code<200||code>=300){
             InputStream err=conn.getErrorStream();ByteArrayOutputStream msg=new ByteArrayOutputStream();
