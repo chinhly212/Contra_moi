@@ -224,7 +224,7 @@
 
     .line 110
     .line 111
-    const-wide v2, 0xffffffffL
+    const-wide v2, 0xff0f172aL
 
     .line 112
     .line 113
