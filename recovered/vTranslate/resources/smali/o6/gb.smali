@@ -193,6 +193,10 @@
     invoke-static {v2, v10}, Landroidx/compose/foundation/layout/c;->h(La1/p;Ly/m0;)La1/p;
     move-result-object v2
 
+    # Restore original register types/values used by the following Card setup.
+    const/4 v3, 0x4
+    const/4 v4, 0x0
+
     .line 83
     .line 84
     const/high16 v5, 0x3f800000    # 1.0f
