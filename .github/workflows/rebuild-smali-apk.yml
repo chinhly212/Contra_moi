@@ -8,6 +8,7 @@ on:
       - 'recovered/vTranslate/resources/**'
       - 'recovered/vTranslate/resources/apktool.yml'
       - '.github/workflows/rebuild-smali-apk.yml'
+      - '.github/scripts/emulator_smoke_test.py'
 
 permissions:
   contents: read
