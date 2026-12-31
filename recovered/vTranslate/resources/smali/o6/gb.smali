@@ -1016,7 +1016,7 @@
 
     .line 487
     .line 488
-    sget-wide v5, Lib/a;->e:J
+    sget-wide v5, Lib/a;->m:J
 
     .line 489
     .line 490
@@ -1024,23 +1024,9 @@
 
     .line 491
     :cond_f
-    sget-wide v5, Lib/a;->e:J
+    const-wide/16 v5, 0x0
 
     .line 492
-    .line 493
-    const v7, 0x3e19999a    # 0.15f
-
-    .line 494
-    .line 495
-    .line 496
-    invoke-static {v5, v6, v7}, Lg1/t;->c(JF)J
-
-    .line 497
-    .line 498
-    .line 499
-    move-result-wide v5
-
-    .line 500
     :goto_9
     const-wide/high16 v7, 0x3ff8000000000000L    # 1.5
 
