@@ -494,13 +494,20 @@
 
     .line 232
     .line 233
-    # 1dp solid border using the shared light-outline color.
-    const/high16 v14, 0x3f800000    # 1.0f
-    new-instance v22, Lg1/m0;
-    sget-wide v23, Lib/a;->d:J
-    invoke-direct {v22, v23, v24}, Lg1/m0;-><init>(J)V
+    # Build a 1dp outline; save and restore live low registers around the constructors.
+    move-object/from16 v22, v10
+    move-object/from16 v23, v11
+    move/from16 v24, v12
+    const/high16 v10, 0x3f800000    # 1.0f
+    new-instance v11, Lg1/m0;
+    sget-wide v12, Lib/a;->d:J
+    invoke-direct/range {v11 .. v13}, Lg1/m0;-><init>(J)V
     new-instance v9, Lu/m;
-    invoke-direct {v9, v14, v22}, Lu/m;-><init>(FLg1/m0;)V
+    invoke-direct/range {v9 .. v11}, Lu/m;-><init>(FLg1/m0;)V
+    move-object/from16 v10, v22
+    move-object/from16 v11, v23
+    move/from16 v12, v24
+    const/16 v13, 0x4a
 
     .line 234
     move-object/from16 v14, v17
