@@ -61,7 +61,7 @@ public class FollowDownloadActivity extends Activity {
       JSONArray arr=new JSONArray(); JSONObject first=null; String cursor="0"; boolean more=true; int pages=0; long since=0L; if(platform.equals("KUAISHOU")){java.util.Calendar day=java.util.Calendar.getInstance();day.set(java.util.Calendar.HOUR_OF_DAY,0);day.set(java.util.Calendar.MINUTE,0);day.set(java.util.Calendar.SECOND,0);day.set(java.util.Calendar.MILLISECOND,0);since=day.getTimeInMillis();}
       while(more && pages<20){
         JSONObject payload;
-        if(platform.equals("KUAISHOU")) payload=new JSONObject().put("url",link).put("cookie",cookie).put("max_pages",1).put("cursor",cursor).put("since_timestamp",0);
+        if(platform.equals("KUAISHOU")) payload=new JSONObject().put("url",link).put("cookie",cookie).put("max_pages",1).put("cursor",cursor).put("since_timestamp",since);
         else payload=new JSONObject().put("sec_uid",secUid(link)).put("cookie",cookie).put("since_timestamp",0).put("max_items",20).put("cursor",cursor);
         JSONObject page=request(SERVER+(platform.equals("KUAISHOU")?"/kuaishou/profile/videos":"/douyin/profile/videos"),payload);
         if(first==null) first=page;
