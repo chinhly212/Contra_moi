@@ -1141,7 +1141,8 @@
 
     .line 555
     .line 556
-    move-object v9, v7
+    # Borderless tab icon surface; the parent pill keeps its own outline.
+    const/4 v9, 0x0
 
     .line 557
     const/4 v7, 0x0
