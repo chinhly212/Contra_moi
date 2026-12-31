@@ -458,7 +458,7 @@
 
     .line 216
     .line 217
-    const/4 v2, 0x0
+    sget-object v2, Le0/e;->a:Le0/d;
 
     .line 218
     move-object/from16 v17, v1
@@ -494,7 +494,13 @@
 
     .line 232
     .line 233
-    const/4 v9, 0x0
+    # 1dp solid border using the shared light-outline color.
+    const/high16 v14, 0x3f800000    # 1.0f
+    new-instance v22, Lg1/m0;
+    sget-wide v23, Lib/a;->d:J
+    invoke-direct {v22, v23, v24}, Lg1/m0;-><init>(J)V
+    new-instance v9, Lu/m;
+    invoke-direct {v9, v14, v22}, Lu/m;-><init>(FLg1/m0;)V
 
     .line 234
     move-object/from16 v14, v17
@@ -1068,7 +1074,7 @@
     move-result-object v7
 
     .line 516
-    const/16 v10, 0x30
+    const/16 v10, 0x38
 
     .line 517
     .line 518
